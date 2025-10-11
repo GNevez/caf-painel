@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const navLinks = [
+  { href: "/admin/dashboard", label: "Visão Geral", icon: "dashboard" },
+  { href: "/admin/products", label: "Produtos", icon: "inventory_2" },
+  { href: "/admin/categories", label: "Categorias", icon: "category" },
+  { href: "/admin/orders", label: "Pedidos", icon: "local_shipping" },
+  { href: "/admin/users", label: "Usuários", icon: "group" },
+];
+
+const Sidebar = () => {
+  const pathname = usePathname();
+
+  return (
+    // Adicionado `h-screen` e `sticky top-0` para garantir que a sidebar ancore na tela
+    <aside className="flex h-screen w-64 flex-col bg-white p-4 shadow-lg dark:bg-primary sticky top-0">
+      <div className="flex items-center gap-2 p-4">
+        <span className="material-symbols-outlined text-accent text-3xl">
+          eyeglasses
+        </span>
+        <h1 className="text-xl font-bold">Óculos Admin</h1>
+      </div>
+
+      {/* AQUI ESTÁ A MUDANÇA PRINCIPAL */}
+      <nav className="mt-8 flex flex-1 flex-col justify-between">
+        {/* Agrupador para os links de navegação principais */}
+        <div>
+          <ul className="space-y-2">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={`flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium ${
+                      isActive
+                        ? "bg-accent/20 dark:bg-accent/30"
+                        : "hover:bg-accent/10 dark:hover:bg-accent/20"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined">
+                      {link.icon}
+                    </span>
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {/* Agrupador para os links de rodapé */}
+        <div>
+          <ul className="space-y-2">
+            <li>
+              {/* NOVO BOTÃO ADICIONADO */}
+              <a
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent/10 dark:hover:bg-accent/20"
+              >
+                <span className="material-symbols-outlined">public</span>
+                Ver Site
+              </a>
+            </li>
+            <li>
+              <Link
+                href="/logout"
+                className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent/10 dark:hover:bg-accent/20"
+              >
+                <span className="material-symbols-outlined">logout</span>
+                Sair
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+  );
+};
+
+export default Sidebar;

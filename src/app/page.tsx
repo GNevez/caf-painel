@@ -1,4 +1,4 @@
-import AdminLogin from "@/login/page";
+import AdminLogin from "@/components/login/page";
 
 export default function Home() {
   return (

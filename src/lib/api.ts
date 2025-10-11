@@ -1,19 +1,33 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
-// Configuração de URLs baseada no ambiente usando variáveis de ambiente
 const getBaseURL = (): string => {
-  // Verifica se está em desenvolvimento
-  if (process.env.NODE_ENV === 'development') {
-    return process.env.NEXT_PUBLIC_API_URL_DEV || 'http://localhost:5006';
+  if (process.env.NODE_ENV === "development") {
+    return process.env.NEXT_PUBLIC_API_URL_DEV || "http://localhost:5006";
   }
-  
-  // Para produção
-  return process.env.NEXT_PUBLIC_API_URL_PROD || 'https://chaseaflare.com.br';
+
+  return process.env.NEXT_PUBLIC_API_URL_PROD || "https://chaseaflare.com.br";
 };
 
 console.log(getBaseURL());
 
-// Instância customizada do axios
+const getToken = (): string | null => {
+  if (typeof window !== "undefined") {
+    const cookies = document.cookie.split(";");
+    const tokenCookie = cookies.find((cookie) =>
+      cookie.trim().startsWith("auth_token=")
+    );
+    return tokenCookie ? tokenCookie.split("=")[1] : null;
+  }
+  return null;
+};
+
+const deleteToken = (): void => {
+  if (typeof window !== "undefined") {
+    document.cookie =
+      "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+  }
+};
+
 const apiClient: AxiosInstance = axios.create({
   baseURL: getBaseURL(),
   timeout: parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || "10000"),
@@ -24,53 +38,48 @@ const apiClient: AxiosInstance = axios.create({
   withCredentials: true,
 });
 
-// Interceptor para requisições
 apiClient.interceptors.request.use(
   (config) => {
-    // Adiciona token de autenticação se disponível
-    const token = localStorage.getItem('authToken');
+    const token = getToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    
-    // Log das requisições em desenvolvimento
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
+
+    if (process.env.NODE_ENV === "development") {
+      console.log(
+        `🚀 API Request: ${config.method?.toUpperCase()} ${config.baseURL}${
+          config.url
+        }`
+      );
     }
-    
+
     return config;
   },
   (error) => {
-    console.error('❌ Request Error:', error);
+    console.error("❌ Request Error:", error);
     return Promise.reject(error);
   }
 );
 
-// Interceptor para respostas
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    // Log das respostas em desenvolvimento
-    if (process.env.NODE_ENV === 'development') {
+    if (process.env.NODE_ENV === "development") {
       console.log(`✅ API Response: ${response.status} ${response.config.url}`);
     }
-    
+
     return response;
   },
   (error) => {
-    // Log de erros em desenvolvimento
-    if (process.env.NODE_ENV === 'development') {
-      console.error('❌ API Error:', error.response?.status, error.response?.data);
+    if (process.env.NODE_ENV === "development") {
+      console.error("❌ API Error:", error, error.response?.data);
     }
-    
-    // Tratamento de erros específicos
+
     if (error.response?.status === 401) {
-      // Token expirado ou inválido
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('user');
-      // Opcional: redirecionar para login
-      // window.location.href = '/login';
+      deleteToken();
+      // Não redireciona automaticamente - deixa o componente lidar com o erro
+      // O redirecionamento será feito pelo middleware ou pelo componente
     }
-    
+
     return Promise.reject(error);
   }
 );

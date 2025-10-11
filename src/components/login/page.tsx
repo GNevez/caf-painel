@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,19 +35,9 @@ export default function AdminLogin() {
     resolver: zodResolver(loginSchema), 
   });
 
-  const onSubmit = (data: LoginFormData) => {
-    login(data);
+  const onSubmit = async (data: LoginFormData) => {
+    await login(data);
   };
-
-  // 3. Usando useEffect para exibir erros no toast sempre que eles mudarem
-  useEffect(() => {
-    if (errors.email?.message) {
-      toast.error(errors.email.message);
-    }
-    if (errors.senha?.message) {
-      toast.error(errors.senha.message);
-    }
-  }, [errors]);
 
   return (
     <>
@@ -66,11 +56,11 @@ export default function AdminLogin() {
             <h1 className="text-3xl font-light text-background-dark dark:text-background-light mb-2">
               Admin Login
             </h1>
-            <p className="text-text-light dark:text-text-dark mb-8">
+            <p className="text-text-light dark:text-text-dark mb-2">
               Acesse o painel de controle
             </p>
 
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="mb-6">
                 <label
                   htmlFor="email"
@@ -89,6 +79,9 @@ export default function AdminLogin() {
                       : "border-input-border-light dark:border-input-border-dark"
                   } rounded-lg focus:ring-primary focus:border-primary text-background-dark dark:text-background-light placeholder-text-light dark:placeholder-text-dark`}
                 />
+                {errors.email && (
+                  <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+                )}
               </div>
 
               <div className="mb-6">
@@ -154,6 +147,9 @@ export default function AdminLogin() {
                     )}
                   </button>
                 </div>
+                {errors.senha && (
+                  <p className="mt-1 text-sm text-red-500">{errors.senha.message}</p>
+                )}
               </div>
 
               <button
