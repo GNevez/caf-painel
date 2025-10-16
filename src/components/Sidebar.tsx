@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +14,8 @@ const navLinks = [
 
 const Sidebar = () => {
   const pathname = usePathname();
+
+  const { logout } = useAuth();
 
   return (
     // Adicionado `h-screen` e `sticky top-0` para garantir que a sidebar ancore na tela
@@ -68,13 +71,13 @@ const Sidebar = () => {
               </a>
             </li>
             <li>
-              <Link
-                href="/logout"
-                className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent/10 dark:hover:bg-accent/20"
+              <button
+                onClick={logout}
+                className="flex cursor-pointer items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent/10 dark:hover:bg-accent/20"
               >
                 <span className="material-symbols-outlined">logout</span>
                 Sair
-              </Link>
+              </button>
             </li>
           </ul>
         </div>

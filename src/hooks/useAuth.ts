@@ -55,14 +55,11 @@ export const useAuth = () => {
         return;
       }
 
-      // Se o backend retornar o token na resposta, salva no cookie
-      if (data.token) {
-        setCookie("auth_token", data.token, 7); // 7 dias
-        console.log("Token salvo no cookie");
-      }
-
-      toast.success("Login realizado com sucesso!");
-      router.push("/admin/dashboard");
+      sessionStorage.setItem("flash_message", "Login realizado com sucesso!");
+      sessionStorage.setItem("flash_type", "success");
+      setTimeout(() => {
+        router.push("/admin/dashboard");
+      }, 0);
     } catch (error: any) {
       console.error("Erro na requisição de login:", error);
 
@@ -90,7 +87,6 @@ export const useAuth = () => {
 
   const logout = async () => {
     try {
-      // Tenta fazer logout no backend
       await apiRequest.post("/api/Auth/logout");
     } catch (e) {
       console.error(
@@ -98,10 +94,12 @@ export const useAuth = () => {
         e
       );
     } finally {
-      // Remove o token do cookie
       deleteCookie("auth_token");
-      toast.success("Logout realizado com sucesso!");
-      router.push("/");
+      sessionStorage.setItem("flash_message", "Logout realizado com sucesso!");
+      sessionStorage.setItem("flash_type", "success");
+      setTimeout(() => {
+        router.push("/");
+      }, 0);
     }
   };
 

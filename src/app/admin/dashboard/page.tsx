@@ -1,6 +1,6 @@
-import StatCard from "./components/statCard"; // Importe o novo componente
+"use client";
+import { useFlashMessages } from "@/lib/useFlashMessage";
 
-// --- DADOS DE EXEMPLO (Isso viria da sua API) ---
 const summaryData = {
   totalSales: 12500.0,
   pendingOrders: 15,
@@ -44,9 +44,7 @@ const recentOrders = [
     total: 200.0,
   },
 ];
-// --- FIM DOS DADOS DE EXEMPLO ---
 
-// Função para formatar valores como moeda brasileira
 const formatCurrency = (value: number) => {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -55,6 +53,7 @@ const formatCurrency = (value: number) => {
 };
 
 const DashboardPage = () => {
+  useFlashMessages();
   return (
     <>
       <header className="mb-8">

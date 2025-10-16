@@ -33,21 +33,48 @@ export default function RootLayout({
           toastOptions={{
             duration: 4000,
             style: {
-              background: "#363636",
-              color: "#fff",
+              background: "#ffffff",
+              color: "#FFD900",
+              border: "2px solid #fbbf24",
+              borderRadius: "12px",
+              padding: "16px 20px",
+              boxShadow:
+                "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+              fontSize: "14px",
+              fontWeight: "500",
             },
             success: {
               duration: 3000,
+              style: {
+                background: "#ffffff",
+                color: "#1f2937",
+                borderRadius: "12px",
+                padding: "16px 20px",
+                boxShadow:
+                  "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                fontSize: "14px",
+                fontWeight: "500",
+              },
               iconTheme: {
-                primary: "#4ade80",
-                secondary: "#fff",
+                primary: "#10b981",
+                secondary: "#ffffff",
               },
             },
             error: {
               duration: 5000,
+              style: {
+                background: "#ffffff",
+                color: "#1f2937",
+                borderRadius: "12px",
+                padding: "16px 20px",
+                boxShadow:
+                  "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                fontSize: "14px",
+                fontWeight: "500",
+              },
               iconTheme: {
                 primary: "#ef4444",
-                secondary: "#fff",
+                secondary: "#ffffff",
               },
             },
           }}

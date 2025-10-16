@@ -1,69 +1,141 @@
-const products = [
-  {
-    id: "AV-001",
-    name: "Óculos de Sol Aviador",
-    category: "Sol",
-    price: 350.0,
-    stock: 50,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBmLDf4sLx5wgw51LKt9FeX8FJchFijdMetLv7qI3NPCiZdVWWw12GuqBPh1Rt7FKXeMs_oQP5Y8GRnzq5an_WbB__8535IjfYXwAza6Z3eLO4sEcVTWv0sMM2jEdlrsEWKUeRWUa59LuJLrgTFlzI5lofqxaxmVnJ17FUs6C7I654vfV7rdSqsCPAAizzLb5LiisdrntQCMmImk5cE7on8uUkesWPsGxuy7eNFSz5VdvlfpypzoxiDebwa5cIdWDjRivfkSQtRe68",
-  },
-  {
-    id: "WG-002",
-    name: "Armação de Grau Wayfarer",
-    category: "Grau",
-    price: 280.0,
-    stock: 35,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuA-9HIQPRy7O1OcE5AMBeSqQQSbb4GbUgNwMSZVPkrOyYDMyikbibP6Wk_sBcQ-Ty8w_Dqi70t58fEhLlXKV261Xc_iU9gVe8ZoRudcH1bE8qgK_5yCTkc_qanhY5lGuN1lHHrdi-kb6yD4JJkmrDKlaLql0XcNpAFq-dkSeWPpBBgqobVmPvgtAHRBChHN_SCICjDzmoLrqLUSFuG0pZ67F7t2zehx1oE6XIxZHSDWh4C3Z52FG2u5VbrzgPBA8QuWt9AFzBxpBwA",
-  },
-  {
-    id: "EC-003",
-    name: "Óculos Esportivo Ciclismo",
-    category: "Esportivo",
-    price: 420.0,
-    stock: 20,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCY-OxV9wnz_hnDrT6LtwLRyW5fbtaUtCwT2JmZFEIQEdYQ6_ujPADK0x7sBc7jyHKAh8-uBl2ReGpQOzide7rvmyFcYa86n950LBdkC_0RxGldU29crdvVGt3oDaaFBzzT11zKwtH6xFDx9Qce-oXlHDTxgr7ql_Bn8xt7qvk4DtTYbf_A4goXK7ryp3zgRaYpnniiFxlC2uSUj-yrJHcvvw5H_J1flUNPJD_mMqom8cTYv5KuY82-68YSY2Vm291aNCmtMdoAchk",
-  },
-  {
-    id: "SR-004",
-    name: "Óculos de Sol Redondo",
-    category: "Sol",
-    price: 310.0,
-    stock: 60,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCQHKEXvHIbOhcqQoZrh6n7oM7ZO9e22ZfQMrxklfcfb2ADbe1jINWWlj5MB8DtNhd5Ddvwot-YOrN4j6L9e0nhnv24XDt5b_PbK-6gDzG10oFWKNkZWMZEGx0uc2RHelUWGVXgdaVeCqZSqB6xAWA8NAcavhQ0RAGOdzQinwb49ajbGvQJGAM2vsSesMMKcjlKq9IzxBdxmJt_q3DbGeF1uq1SHqEH1Dcf76fJxlXG5cjdSqE9glDJN5a7hQyvywbH2ZOcpIvMp0A",
-  },
-  {
-    id: "GG-005",
-    name: "Armação Gatinho",
-    category: "Grau",
-    price: 295.0,
-    stock: 42,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCrVmdlDPtp8Es8reV10wG_4eEUScx7YP_8LpUh7-2KpRguAtpjY_22v-UcBoyhPMcY7BBgskIouB9Z4v__yDkm6ELIfmyZCtGvz1_jVEunmUfWjZap36Jgv50P4zP-t8K-h8OvxdOJLrG30pJZRmAZjLZQ4MRxbNb_2eSLjIP2vqcKdPgQUMFmjx3S7z5susesXPrumIRpgoZjpf0Ca9NekjhRSIcakFlTKTYny1sdkXaGrjZk5DiNksT8fQmx87L7v7QZO8Jo--s",
-  },
-];
+"use client";
 
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-};
+import { useState } from "react";
+import { ProductModal } from "@/components/products/ProductModal";
+import { ProductRow } from "@/components/products/ProductRow";
+import { InactiveProductRow } from "@/components/products/InactiveProductRow";
+import { useProductsList } from "@/hooks/useProductsList";
+import { useInactiveProductsList } from "@/hooks/useInactiveProductsList";
+import { useCategories } from "@/hooks/useCategories";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { apiRequest } from "@/lib/api";
 
 const ProductsPage = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<"active" | "inactive">("active");
+
+  const { produtos, isLoading, error, refetch } = useProductsList();
+  const {
+    produtos: inactiveProdutos,
+    isLoading: isLoadingInactive,
+    error: errorInactive,
+    refetch: refetchInactive,
+  } = useInactiveProductsList();
+  const { categorias } = useCategories();
+
+  const handleAddProduct = (productData: any) => {
+    console.log("Novo produto:", productData);
+    // Aqui você pode adicionar a lógica para salvar o produto
+    // Por exemplo, fazer uma chamada para a API
+    refetch(); // Recarregar a lista após adicionar
+  };
+
+  const handleReactivateProduct = () => {
+    refetch(); // Recarregar lista de produtos ativos
+    refetchInactive(); // Recarregar lista de produtos desativados
+  };
+
+  const handleEditProduct = (produto: any) => {
+    setEditingProduct(produto);
+    setIsEditModalOpen(true);
+  };
+
+  const handleDeleteProduct = (produto: any) => {
+    setProductToDelete(produto);
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+
+    try {
+      await apiRequest.delete(`/api/produto/${productToDelete.id}`);
+
+      // Recarregar ambas as listas após exclusão (desativação)
+      refetch(); // Recarregar lista de produtos ativos
+      refetchInactive(); // Recarregar lista de produtos desativados
+
+      // Fechar diálogo
+      setShowDeleteConfirm(false);
+      setProductToDelete(null);
+
+      console.log("Produto desativado com sucesso!");
+    } catch (error) {
+      console.error("Erro ao desativar produto:", error);
+      alert("Erro ao desativar produto. Tente novamente.");
+    }
+  };
+
+  const cancelDeleteProduct = () => {
+    setShowDeleteConfirm(false);
+    setProductToDelete(null);
+  };
+
+  // Filtrar produtos baseado na busca e categoria
+  const filteredProdutos = produtos.filter((produto) => {
+    const matchesSearch =
+      produto.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      produto.sku.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      !selectedCategory || produto.categoriaId.toString() === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  // Filtrar produtos desativados baseado na busca e categoria
+  const filteredInactiveProdutos = inactiveProdutos.filter((produto) => {
+    const matchesSearch =
+      produto.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      produto.sku.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      !selectedCategory || produto.categoriaId.toString() === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
   return (
     <>
       <header className="mb-8 flex items-center justify-between">
         <h2 className="text-3xl font-bold">Gestão de Produtos</h2>
         {/* Botão de ação principal usando a cor de destaque 'accent' */}
-        <button className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 font-medium text-primary hover:bg-accent/90">
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="flex items-center gap-2 cursor-pointer rounded-lg bg-accent px-4 py-2 font-medium text-primary hover:bg-accent/90"
+        >
           <span className="material-symbols-outlined">add</span>
           Adicionar Novo Produto
         </button>
       </header>
+
+      {/* Abas para alternar entre produtos ativos e desativados */}
+      <div className="mb-6 border-b border-primary/10 dark:border-secondary/10">
+        <nav className="-mb-px flex space-x-8">
+          <button
+            onClick={() => setActiveTab("active")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              activeTab === "active"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/20 dark:hover:border-secondary/20"
+            }`}
+          >
+            Produtos Ativos ({filteredProdutos.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("inactive")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              activeTab === "inactive"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/20 dark:hover:border-secondary/20"
+            }`}
+          >
+            Produtos Desativados ({filteredInactiveProdutos.length})
+          </button>
+        </nav>
+      </div>
 
       <div className="mb-6 flex items-center gap-4">
         <div className="relative flex-1">
@@ -74,13 +146,21 @@ const ProductsPage = () => {
             className="w-full rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 pl-10 pr-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             placeholder="Pesquisar por nome ou SKU..."
             type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <select className="rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 px-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent">
-          <option>Filtrar por categoria</option>
-          <option>Grau</option>
-          <option>Sol</option>
-          <option>Esportivo</option>
+        <select
+          className="rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 px-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+        >
+          <option value="">Filtrar por categoria</option>
+          {categorias.map((categoria) => (
+            <option key={categoria.id} value={categoria.id.toString()}>
+              {categoria.nome}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -129,43 +209,162 @@ const ProductsPage = () => {
           </thead>
           {/* Fundo do corpo da tabela definido como branco, conforme solicitado */}
           <tbody className="divide-y divide-primary/10 dark:divide-secondary/10 bg-white dark:bg-primary">
-            {products.map((product) => (
-              <tr key={product.id}>
-                <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
-                  <div className="flex items-center gap-3">
-                    <img
-                      alt={product.name}
-                      className="h-10 w-10 rounded-lg object-cover"
-                      src={product.imageUrl}
-                    />
-                    <div>{product.name}</div>
+            {activeTab === "active" ? (
+              // Produtos Ativos
+              isLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center">
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent"></div>
+                      <span className="text-primary/60 dark:text-white/60">
+                        Carregando produtos...
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center">
+                    <div className="text-red-500">
+                      <span className="material-symbols-outlined text-4xl mb-2 block">
+                        error
+                      </span>
+                      <p>{error}</p>
+                      <button
+                        onClick={refetch}
+                        className="mt-2 px-4 py-2 bg-accent text-primary rounded-lg hover:bg-accent/90"
+                      >
+                        Tentar novamente
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ) : filteredProdutos.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center">
+                    <div className="text-primary/60 dark:text-white/60">
+                      <span className="material-symbols-outlined text-4xl mb-2 block">
+                        inventory_2
+                      </span>
+                      <p>Nenhum produto ativo encontrado</p>
+                      {searchTerm || selectedCategory ? (
+                        <button
+                          onClick={() => {
+                            setSearchTerm("");
+                            setSelectedCategory("");
+                          }}
+                          className="mt-2 text-accent hover:text-accent/80"
+                        >
+                          Limpar filtros
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredProdutos.map((produto) => (
+                  <ProductRow
+                    key={produto.id}
+                    produto={produto}
+                    onEdit={handleEditProduct}
+                    onDelete={handleDeleteProduct}
+                  />
+                ))
+              )
+            ) : // Produtos Desativados
+            isLoadingInactive ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-8 text-center">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent"></div>
+                    <span className="text-primary/60 dark:text-white/60">
+                      Carregando produtos desativados...
+                    </span>
                   </div>
                 </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {product.id}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {product.category}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {formatCurrency(product.price)}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {product.stock}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  <button className="mr-2 p-1 text-primary/70 hover:text-accent dark:text-secondary/70 dark:hover:text-accent">
-                    <span className="material-symbols-outlined">edit</span>
-                  </button>
-                  <button className="p-1 text-primary/70 hover:text-red-500 dark:text-secondary/70 dark:hover:text-red-500">
-                    <span className="material-symbols-outlined">delete</span>
-                  </button>
+              </tr>
+            ) : errorInactive ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-8 text-center">
+                  <div className="text-red-500">
+                    <span className="material-symbols-outlined text-4xl mb-2 block">
+                      error
+                    </span>
+                    <p>{errorInactive}</p>
+                    <button
+                      onClick={refetchInactive}
+                      className="mt-2 px-4 py-2 bg-accent text-primary rounded-lg hover:bg-accent/90"
+                    >
+                      Tentar novamente
+                    </button>
+                  </div>
                 </td>
               </tr>
-            ))}
+            ) : filteredInactiveProdutos.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-8 text-center">
+                  <div className="text-primary/60 dark:text-white/60">
+                    <span className="material-symbols-outlined text-4xl mb-2 block">
+                      archive
+                    </span>
+                    <p>Nenhum produto desativado encontrado</p>
+                    {searchTerm || selectedCategory ? (
+                      <button
+                        onClick={() => {
+                          setSearchTerm("");
+                          setSelectedCategory("");
+                        }}
+                        className="mt-2 text-accent hover:text-accent/80"
+                      >
+                        Limpar filtros
+                      </button>
+                    ) : null}
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              filteredInactiveProdutos.map((produto) => (
+                <InactiveProductRow
+                  key={produto.id}
+                  produto={produto}
+                  onReactivate={handleReactivateProduct}
+                />
+              ))
+            )}
           </tbody>
         </table>
       </div>
+
+      {/* Modal para adicionar produto */}
+      <ProductModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleAddProduct}
+      />
+
+      {/* Modal para editar produto */}
+      <ProductModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setEditingProduct(null);
+        }}
+        onSubmit={handleAddProduct}
+        editingProduct={editingProduct}
+        isEditMode={true}
+      />
+
+      {/* Dialog de confirmação para desativação de produto */}
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        onClose={cancelDeleteProduct}
+        onConfirm={confirmDeleteProduct}
+        title="Desativar Produto"
+        message={`Tem certeza que deseja desativar o produto "${productToDelete?.nome}"? O produto será movido para a lista de produtos desativados e poderá ser reativado posteriormente.`}
+        confirmText="Desativar"
+        cancelText="Cancelar"
+        variant="danger"
+      />
     </>
   );
 };

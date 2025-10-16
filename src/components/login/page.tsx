@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Toaster, toast } from "sonner";
 import bgLogin from "@/assets/bannerLogin.png";
 import { useAuth } from "@/hooks/useAuth";
+import { useFlashMessages } from "@/lib/useFlashMessage";
 
 
 // 1. Definindo o schema de validação com Zod
@@ -39,10 +40,10 @@ export default function AdminLogin() {
     await login(data);
   };
 
+  useFlashMessages();
+
   return (
     <>
-      {/* 4. Adicionando o componente Toaster para renderizar as notificações */}
-      <Toaster richColors position="top-right" />
       <div className="flex h-screen w-full font-display">
         <div
           className="hidden md:block md:w-1/2 bg-cover bg-center h-full"
