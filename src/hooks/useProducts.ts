@@ -27,7 +27,6 @@ export function useProducts() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Carregar todos os produtos
   const loadProducts = async () => {
     try {
       setIsLoading(true);
@@ -43,7 +42,6 @@ export function useProducts() {
     }
   };
 
-  // Buscar produtos com filtro
   const searchProducts = async (searchTerm: string) => {
     if (searchTerm.length < 2) {
       setProducts([]);
@@ -56,7 +54,6 @@ export function useProducts() {
       const response = await apiRequest.get("/api/Produto");
       const allProducts = response.data;
       
-      // Filtrar produtos baseado no termo de busca
       const filteredProducts = allProducts.filter((product: Product) =>
         product.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -74,7 +71,6 @@ export function useProducts() {
     }
   };
 
-  // Carregar produtos na inicialização
   useEffect(() => {
     loadProducts();
   }, []);

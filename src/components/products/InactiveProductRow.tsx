@@ -244,7 +244,7 @@ export const InactiveProductRow = ({ produto, onReactivate }: InactiveProductRow
         message={`Tem certeza que deseja reativar o produto "${produto.nome}"?`}
         confirmText="Reativar"
         cancelText="Cancelar"
-        variant="success"
+        variant="info"
       />
     </>
   );

@@ -1,59 +1,139 @@
-const products = [
-  {
-    id: "AV-001",
-    name: "Oculos de sol",
-    stock: 50,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBmLDf4sLx5wgw51LKt9FeX8FJchFijdMetLv7qI3NPCiZdVWWw12GuqBPh1Rt7FKXeMs_oQP5Y8GRnzq5an_WbB__8535IjfYXwAza6Z3eLO4sEcVTWv0sMM2jEdlrsEWKUeRWUa59LuJLrgTFlzI5lofqxaxmVnJ17FUs6C7I654vfV7rdSqsCPAAizzLb5LiisdrntQCMmImk5cE7on8uUkesWPsGxuy7eNFSz5VdvlfpypzoxiDebwa5cIdWDjRivfkSQtRe68",
-  },
-  {
-    id: "WG-002",
-    name: "Armação de Grau Wayfarer",
-    stock: 35,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuA-9HIQPRy7O1OcE5AMBeSqQQSbb4GbUgNwMSZVPkrOyYDMyikbibP6Wk_sBcQ-Ty8w_Dqi70t58fEhLlXKV261Xc_iU9gVe8ZoRudcH1bE8qgK_5yCTkc_qanhY5lGuN1lHHrdi-kb6yD4JJkmrDKlaLql0XcNpAFq-dkSeWPpBBgqobVmPvgtAHRBChHN_SCICjDzmoLrqLUSFuG0pZ67F7t2zehx1oE6XIxZHSDWh4C3Z52FG2u5VbrzgPBA8QuWt9AFzBxpBwA",
-  },
-  {
-    id: "EC-003",
-    name: "Óculos Esportivo Ciclismo",
-    stock: 20,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCY-OxV9wnz_hnDrT6LtwLRyW5fbtaUtCwT2JmZFEIQEdYQ6_ujPADK0x7sBc7jyHKAh8-uBl2ReGpQOzide7rvmyFcYa86n950LBdkC_0RxGldU29crdvVGt3oDaaFBzzT11zKwtH6xFDx9Qce-oXlHDTxgr7ql_Bn8xt7qvk4DtTYbf_A4goXK7ryp3zgRaYpnniiFxlC2uSUj-yrJHcvvw5H_J1flUNPJD_mMqom8cTYv5KuY82-68YSY2Vm291aNCmtMdoAchk",
-  },
-  {
-    id: "SR-004",
-    name: "Óculos de Sol Redondo",
-    stock: 60,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCQHKEXvHIbOhcqQoZrh6n7oM7ZO9e22ZfQMrxklfcfb2ADbe1jINWWlj5MB8DtNhd5Ddvwot-YOrN4j6L9e0nhnv24XDt5b_PbK-6gDzG10oFWKNkZWMZEGx0uc2RHelUWGVXgdaVeCqZSqB6xAWA8NAcavhQ0RAGOdzQinwb49ajbGvQJGAM2vsSesMMKcjlKq9IzxBdxmJt_q3DbGeF1uq1SHqEH1Dcf76fJxlXG5cjdSqE9glDJN5a7hQyvywbH2ZOcpIvMp0A",
-  },
-  {
-    id: "GG-005",
-    name: "Armação Gatinho",
-    stock: 42,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCrVmdlDPtp8Es8reV10wG_4eEUScx7YP_8LpUh7-2KpRguAtpjY_22v-UcBoyhPMcY7BBgskIouB9Z4v__yDkm6ELIfmyZCtGvz1_jVEunmUfWjZap36Jgv50P4zP-t8K-h8OvxdOJLrG30pJZRmAZjLZQ4MRxbNb_2eSLjIP2vqcKdPgQUMFmjx3S7z5susesXPrumIRpgoZjpf0Ca9NekjhRSIcakFlTKTYny1sdkXaGrjZk5DiNksT8fQmx87L7v7QZO8Jo--s",
-  },
-];
+"use client";
+import { useState } from "react";
+import { CategoriaModal } from "@/components/categories/CategoriaModal";
+import { EditCategoriaModal } from "@/components/categories/EditCategoriaModal";
+import { InactiveCategoriaRow } from "@/components/categories/InactiveCategoriaRow";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useCategories } from "@/hooks/useCategories";
+import { useInactiveCategories } from "@/hooks/useInactiveCategories";
+import { useCategoriaOperations } from "@/hooks/useCategoriaOperations";
 
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-};
+const CategoriesPage = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingCategoria, setEditingCategoria] = useState<any>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [categoriaToDelete, setCategoriaToDelete] = useState<any>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeTab, setActiveTab] = useState<"active" | "inactive">("active");
 
-const ProductsPage = () => {
+  const { categories, isLoading, error, refetch } = useCategories();
+  const {
+    inactiveCategories,
+    isLoading: isLoadingInactive,
+    error: errorInactive,
+    refetch: refetchInactive,
+    reactivateCategory,
+  } = useInactiveCategories();
+  const { deleteCategoria } = useCategoriaOperations();
+
+  // Filtrar categorias por nome
+  const filteredCategories = categories.filter((category) =>
+    category.nome.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredInactiveCategories = inactiveCategories.filter((category) =>
+    category.nome.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleSuccess = () => {
+    // Atualizar a lista de categorias após criar uma nova
+    refetch();
+  };
+
+  const handleEditCategoria = (categoria: any) => {
+    setEditingCategoria(categoria);
+    setIsEditModalOpen(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setIsEditModalOpen(false);
+    setEditingCategoria(null);
+  };
+
+  const handleEditSuccess = () => {
+    refetch();
+  };
+
+  const handleDeleteCategoria = (categoria: any) => {
+    setCategoriaToDelete(categoria);
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDeleteCategoria = async () => {
+    if (categoriaToDelete) {
+      const result = await deleteCategoria(categoriaToDelete.id);
+      if (result.success) {
+        refetch();
+        refetchInactive();
+      }
+      // Se não foi sucesso, o toast de erro já foi mostrado no hook
+    }
+    setShowDeleteConfirm(false);
+    setCategoriaToDelete(null);
+  };
+
+  const handleReactivateCategoria = async (id: number) => {
+    const result = await reactivateCategory(id);
+    if (result.success) {
+      refetch();
+      refetchInactive();
+    }
+  };
+
+  const cancelDeleteCategoria = () => {
+    setShowDeleteConfirm(false);
+    setCategoriaToDelete(null);
+  };
   return (
     <>
       <header className="mb-8 flex items-center justify-between">
         <h2 className="text-3xl font-bold">Gestão de Categorias</h2>
         {/* Botão de ação principal usando a cor de destaque 'accent' */}
-        <button className="flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-4 py-2 font-medium text-primary hover:bg-accent/90">
+        <button
+          onClick={handleOpenModal}
+          className="flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-4 py-2 font-medium text-primary hover:bg-accent/90"
+        >
           <span className="material-symbols-outlined">add</span>
           Adicionar Nova Categoria
         </button>
       </header>
+
+      {/* Abas */}
+      <div className="mb-6">
+        <div className="border-b border-primary/10 dark:border-secondary/10">
+          <nav className="-mb-px flex space-x-8">
+            <button
+              onClick={() => setActiveTab("active")}
+              className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                activeTab === "active"
+                  ? "border-accent text-accent"
+                  : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+              }`}
+            >
+              Categorias Ativas ({categories.length})
+            </button>
+            <button
+              onClick={() => setActiveTab("inactive")}
+              className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                activeTab === "inactive"
+                  ? "border-accent text-accent"
+                  : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+              }`}
+            >
+              Categorias Inativas ({inactiveCategories.length})
+            </button>
+          </nav>
+        </div>
+      </div>
 
       <div className="mb-6 flex items-center gap-4">
         <div className="relative flex-1">
@@ -64,83 +144,236 @@ const ProductsPage = () => {
             className="w-full rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 pl-10 pr-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             placeholder="Pesquisar categoria"
             type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <select className="rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 px-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent">
-          <option>Filtrar por categoria</option>
-          <option>Grau</option>
-          <option>Sol</option>
-          <option>Esportivo</option>
-        </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-primary/10 dark:border-secondary/10">
-        <table className="min-w-full divide-y divide-primary/10 dark:divide-secondary/10">
-          {/* Fundo do cabeçalho definido como branco, conforme solicitado */}
-          <thead className="bg-white dark:bg-primary/80">
-            <tr>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-              >
-                Categoria
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-              >
-                SKU
-              </th>
-              
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-              >
-                Qtd Produtos
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-              >
-                Ações
-              </th>
-            </tr>
-          </thead>
-          {/* Fundo do corpo da tabela definido como branco, conforme solicitado */}
-          <tbody className="divide-y divide-primary/10 dark:divide-secondary/10 bg-white dark:bg-primary">
-            {products.map((product) => (
-              <tr key={product.id}>
-                <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
-                  <div className="flex items-center gap-3">
-                    <img
-                      alt={product.name}
-                      className="h-10 w-10 rounded-lg object-cover"
-                      src={product.imageUrl}
-                    />
-                    <div>{product.name}</div>
-                  </div>
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {product.id}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {product.stock}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  <button className="mr-2 p-1 text-primary/70 hover:text-accent dark:text-secondary/70 dark:hover:text-accent">
-                    <span className="material-symbols-outlined">edit</span>
-                  </button>
-                  <button className="p-1 text-primary/70 hover:text-red-500 dark:text-secondary/70 dark:hover:text-red-500">
-                    <span className="material-symbols-outlined">delete</span>
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {/* Estados de Loading e Erro */}
+      {((activeTab === "active" && isLoading) ||
+        (activeTab === "inactive" && isLoadingInactive)) && (
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center gap-2 text-primary/60 dark:text-secondary/60">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent"></div>
+            <span>Carregando categorias...</span>
+          </div>
+        </div>
+      )}
+
+      {((activeTab === "active" && error) ||
+        (activeTab === "inactive" && errorInactive)) && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <p className="text-red-600 dark:text-red-400 text-sm">
+            {activeTab === "active" ? error : errorInactive}
+          </p>
+        </div>
+      )}
+
+      {!(
+        (activeTab === "active" && isLoading) ||
+        (activeTab === "inactive" && isLoadingInactive)
+      ) &&
+        !(
+          (activeTab === "active" && error) ||
+          (activeTab === "inactive" && errorInactive)
+        ) && (
+          <div className="overflow-x-auto rounded-xl border border-primary/10 dark:border-secondary/10">
+            <table className="min-w-full divide-y divide-primary/10 dark:divide-secondary/10">
+              {/* Fundo do cabeçalho definido como branco, conforme solicitado */}
+              <thead className="bg-white dark:bg-primary/80">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
+                  >
+                    Categoria
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
+                  >
+                    Slug
+                  </th>
+                  {activeTab === "active" && (
+                    <>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
+                      >
+                        Qtd Produtos
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
+                      >
+                        Total Estoque
+                      </th>
+                    </>
+                  )}
+                  {activeTab === "inactive" && (
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
+                    >
+                      Status
+                    </th>
+                  )}
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
+                  >
+                    Ações
+                  </th>
+                </tr>
+              </thead>
+              {/* Fundo do corpo da tabela definido como branco, conforme solicitado */}
+              <tbody className="divide-y divide-primary/10 dark:divide-secondary/10 bg-white dark:bg-primary">
+                {activeTab === "active" && (
+                  <>
+                    {filteredCategories.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="px-6 py-12 text-center text-primary/60 dark:text-secondary/60"
+                        >
+                          {searchTerm
+                            ? "Nenhuma categoria encontrada para o termo pesquisado"
+                            : "Nenhuma categoria encontrada"}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredCategories.map((category) => (
+                        <tr key={category.id}>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
+                            <div className="flex items-center gap-3">
+                              {category.banner ? (
+                                <img
+                                  alt={category.nome}
+                                  className="h-10 w-10 rounded-lg object-cover"
+                                  src={`http://localhost:5006${category.banner}`}
+                                  onError={(e) => {
+                                    // Fallback para ícone se a imagem não carregar
+                                    e.currentTarget.style.display = "none";
+                                    e.currentTarget.nextElementSibling?.classList.remove(
+                                      "hidden"
+                                    );
+                                  }}
+                                />
+                              ) : null}
+                              <div
+                                className={`h-10 w-10 rounded-lg bg-primary/10 dark:bg-secondary/10 flex items-center justify-center ${
+                                  category.banner ? "hidden" : ""
+                                }`}
+                              >
+                                <span className="material-symbols-outlined text-primary/50 dark:text-secondary/50">
+                                  category
+                                </span>
+                              </div>
+                              <div>
+                                <div className="font-medium">
+                                  {category.nome}
+                                </div>
+                                {category.titulo && (
+                                  <div className="text-xs text-primary/60 dark:text-secondary/60">
+                                    {category.titulo}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm text-primary dark:text-secondary">
+                            {category.slug}
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm text-primary dark:text-secondary">
+                            {category.qtdProdutos || 0} produtos
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm text-primary dark:text-secondary">
+                            {category.totalEstoque || 0} unidades
+                          </td>
+                          <td className="whitespace-nowrap px-6 py-4 text-sm">
+                            <button
+                              onClick={() => handleEditCategoria(category)}
+                              className="mr-2 p-1 text-primary/70 hover:text-accent dark:text-secondary/70 dark:hover:text-accent"
+                              title="Editar categoria"
+                            >
+                              <span className="material-symbols-outlined">
+                                edit
+                              </span>
+                            </button>
+                            <button
+                              onClick={() => handleDeleteCategoria(category)}
+                              className="p-1 text-primary/70 hover:text-red-500 dark:text-secondary/70 dark:hover:text-red-500"
+                              title="Excluir categoria"
+                            >
+                              <span className="material-symbols-outlined">
+                                delete
+                              </span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </>
+                )}
+
+                {activeTab === "inactive" && (
+                  <>
+                    {filteredInactiveCategories.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="px-6 py-12 text-center text-primary/60 dark:text-secondary/60"
+                        >
+                          {searchTerm
+                            ? "Nenhuma categoria inativa encontrada para o termo pesquisado"
+                            : "Nenhuma categoria inativa encontrada"}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredInactiveCategories.map((category) => (
+                        <InactiveCategoriaRow
+                          key={category.id}
+                          categoria={category}
+                          onReactivate={handleReactivateCategoria}
+                        />
+                      ))
+                    )}
+                  </>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+      {/* Modal de Criação de Categoria */}
+      <CategoriaModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSuccess={handleSuccess}
+      />
+
+      {/* Modal de Edição de Categoria */}
+      <EditCategoriaModal
+        isOpen={isEditModalOpen}
+        onClose={handleCloseEditModal}
+        onSuccess={handleEditSuccess}
+        categoria={editingCategoria}
+      />
+
+      {/* Modal de Confirmação de Exclusão */}
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        onClose={cancelDeleteCategoria}
+        onConfirm={confirmDeleteCategoria}
+        title="Excluir Categoria"
+        message={`Tem certeza que deseja excluir a categoria "${categoriaToDelete?.nome}"? Esta ação não pode ser desfeita.`}
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        variant="danger"
+      />
     </>
   );
 };
 
-export default ProductsPage;
+export default CategoriesPage;

@@ -16,7 +16,7 @@ export function CategoriaSelector({
   error, 
   placeholder = "Selecione uma categoria..." 
 }: CategoriaSelectorProps) {
-  const { categorias, isLoading, error: fetchError } = useCategories();
+  const { categories: categorias, isLoading, error: fetchError } = useCategories();
   const [options, setOptions] = useState<Array<{ value: string; label: string }>>([]);
 
   useEffect(() => {

@@ -38,8 +38,8 @@ export function ConfirmDialog({
         };
       case "info":
         return {
-          confirmButton: "bg-blue-500 hover:bg-blue-600 text-white",
-          icon: "ℹ️"
+          confirmButton: "bg-accent hover:bg-accent/80 text-white",
+          icon: "⚠️",
         };
       default:
         return {

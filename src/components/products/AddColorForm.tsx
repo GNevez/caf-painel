@@ -119,7 +119,7 @@ export function AddColorForm({ onSuccess, onClose }: AddColorFormProps) {
           <p className="text-red-800 text-sm">{error}</p>
         </div>
       )}
-      
+
       {success && (
         <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
           <p className="text-green-800 text-sm">{success}</p>
@@ -152,7 +152,8 @@ export function AddColorForm({ onSuccess, onClose }: AddColorFormProps) {
           {produtoSelecionado && (
             <div className="p-3 bg-green-50 border border-green-200 rounded-lg dark:bg-green-900/20 dark:border-green-700">
               <p className="text-sm text-green-800 dark:text-green-200">
-                <strong>Produto selecionado:</strong> {produtoSelecionado.nome} ({produtoSelecionado.sku})
+                <strong>Produto selecionado:</strong> {produtoSelecionado.nome}{" "}
+                ({produtoSelecionado.sku})
               </p>
             </div>
           )}
@@ -172,12 +173,14 @@ export function AddColorForm({ onSuccess, onClose }: AddColorFormProps) {
                 onChange={(field, value) => handleColorChange(i, field, value)}
                 onRemove={() => removeCor(i)}
                 showRemove={cores.length > 1}
-                errors={Array.isArray(errors.cores) ? errors.cores[i] : undefined}
+                errors={
+                  Array.isArray(errors.cores) ? errors.cores[i] : undefined
+                }
               />
             ))}
           </div>
           {errors.cores && (
-            <span className="text-red-500 text-xs">{errors.cores.message || "Erro nas cores"}</span>
+            <span className="text-red-500 text-xs">Erro nas cores</span>
           )}
           <button
             type="button"
@@ -202,8 +205,8 @@ export function AddColorForm({ onSuccess, onClose }: AddColorFormProps) {
             type="submit"
             disabled={isLoading}
             className={`rounded-lg px-6 py-2 font-medium text-sm text-primary cursor-pointer transition-all duration-200 ${
-              isLoading 
-                ? "bg-accent/50 cursor-not-allowed" 
+              isLoading
+                ? "bg-accent/50 cursor-not-allowed"
                 : "bg-accent hover:bg-accent/90"
             }`}
           >

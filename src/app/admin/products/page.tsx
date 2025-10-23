@@ -27,7 +27,8 @@ const ProductsPage = () => {
     error: errorInactive,
     refetch: refetchInactive,
   } = useInactiveProductsList();
-  const { categorias } = useCategories();
+  const { categories: categorias, isLoading: isLoadingCategories } =
+    useCategories();
 
   const handleAddProduct = (productData: any) => {
     console.log("Novo produto:", productData);
@@ -156,11 +157,14 @@ const ProductsPage = () => {
           onChange={(e) => setSelectedCategory(e.target.value)}
         >
           <option value="">Filtrar por categoria</option>
-          {categorias.map((categoria) => (
-            <option key={categoria.id} value={categoria.id.toString()}>
-              {categoria.nome}
-            </option>
-          ))}
+          {!isLoadingCategories &&
+            categorias &&
+            categorias.length > 0 &&
+            categorias.map((categoria: any) => (
+              <option key={categoria.id} value={categoria.id.toString()}>
+                {categoria.nome}
+              </option>
+            ))}
         </select>
       </div>
 

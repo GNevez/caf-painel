@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const navLinks = [
   { href: "/admin/dashboard", label: "Visão Geral", icon: "dashboard" },
   { href: "/admin/products", label: "Produtos", icon: "inventory_2" },
+  { href: "/admin/promotions", label: "Promoções", icon: "local_offer" },
   { href: "/admin/categories", label: "Categorias", icon: "category" },
   { href: "/admin/orders", label: "Pedidos", icon: "local_shipping" },
   { href: "/admin/users", label: "Usuários", icon: "group" },
