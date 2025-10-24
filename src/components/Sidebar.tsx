@@ -10,7 +10,8 @@ const navLinks = [
   { href: "/admin/promotions", label: "Promoções", icon: "local_offer" },
   { href: "/admin/categories", label: "Categorias", icon: "category" },
   { href: "/admin/orders", label: "Pedidos", icon: "local_shipping" },
-  { href: "/admin/users", label: "Usuários", icon: "group" },
+  { href: "/admin/employees", label: "Funcionários", icon: "badge" },
+  { href: "/admin/customers", label: "Clientes", icon: "group" },
 ];
 
 const Sidebar = () => {

@@ -1,208 +1,271 @@
-// --- DADOS DE EXEMPLO (Isso viria da sua API) ---
-const orders = [
-  {
-    id: "#12345",
-    customer: "João Silva",
-    date: "11/10/2025",
-    status: "Em andamento",
-    total: 350.0,
-  },
-  {
-    id: "#12346",
-    customer: "Maria Oliveira",
-    date: "10/10/2025",
-    status: "Finalizado",
-    total: 280.0,
-  },
-  {
-    id: "#12347",
-    customer: "Carlos Pereira",
-    date: "09/10/2025",
-    status: "Para entrega",
-    total: 420.0,
-  },
-  {
-    id: "#12348",
-    customer: "Ana Costa",
-    date: "08/10/2025",
-    status: "Finalizado",
-    total: 310.0,
-  },
-  {
-    id: "#12349",
-    customer: "Pedro Martins",
-    date: "07/10/2025",
-    status: "Cancelado",
-    total: 295.0,
-  },
-];
-// --- FIM DOS DADOS DE EXEMPLO ---
+"use client";
 
-// Objeto para mapear cada status a um estilo de cor específico
-const statusStyles: { [key: string]: string } = {
-  "Em andamento":
-    "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
-  Finalizado:
-    "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-  "Para entrega":
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
-  Cancelado: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
-};
+import { useState } from "react";
+import { useOrders, OrderStatus, Order } from "@/hooks/useOrders";
+import { OrderRow } from "@/components/orders/OrderRow";
+import { UpdateOrderStatusModal } from "@/components/orders/UpdateOrderStatusModal";
+import { CancelOrderModal } from "@/components/orders/CancelOrderModal";
+import { Toast } from "@/components/ui/Toast";
+import { Pagination } from "@/components/ui/Pagination";
 
-// Função para formatar valores como moeda brasileira
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-};
+type TabType =
+  | "all"
+  | "aguardando"
+  | "separacao"
+  | "caminho"
+  | "finalizado"
+  | "cancelado";
 
 const OrdersPage = () => {
+  const [activeTab, setActiveTab] = useState<TabType>("all");
+  const [pagesByTab, setPagesByTab] = useState<Record<TabType, number>>({
+    all: 1,
+    aguardando: 1,
+    separacao: 1,
+    caminho: 1,
+    finalizado: 1,
+    cancelado: 1,
+  });
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [toast, setToast] = useState<{
+    message: string;
+    type: "success" | "error" | "info";
+    isVisible: boolean;
+  }>({
+    message: "",
+    type: "success",
+    isVisible: false,
+  });
+
+  const showToast = (message: string, type: "success" | "error" | "info") => {
+    setToast({ message, type, isVisible: true });
+  };
+
+  const hideToast = () => {
+    setToast((prev) => ({ ...prev, isVisible: false }));
+  };
+
+  const getStatusForTab = (tab: TabType): OrderStatus | undefined => {
+    switch (tab) {
+      case "aguardando":
+        return OrderStatus.AguardandoConfirmacao;
+      case "separacao":
+        return OrderStatus.EmSeparacao;
+      case "caminho":
+        return OrderStatus.ACaminho;
+      case "finalizado":
+        return OrderStatus.Finalizado;
+      case "cancelado":
+        return OrderStatus.Cancelado;
+      default:
+        return undefined;
+    }
+  };
+
+  const currentPage = pagesByTab[activeTab] ?? 1;
+
+  const { orders, pagination, isLoading, error, refetch } = useOrders(
+    getStatusForTab(activeTab),
+    currentPage,
+    7
+  );
+
+  // Quando mudar de aba, resetar para página 1
+  const handleTabChange = (tab: TabType) => {
+    setActiveTab(tab);
+    setPagesByTab((prev) => ({ ...prev, [tab]: 1 }));
+  };
+
+  const handlePageChange = (page: number) => {
+    setPagesByTab((prev) => ({ ...prev, [activeTab]: page }));
+  };
+
+  const handleUpdateStatus = (order: Order) => {
+    setSelectedOrder(order);
+    setIsUpdateModalOpen(true);
+  };
+
+  const handleCancelOrder = (order: Order) => {
+    setSelectedOrder(order);
+    setIsCancelModalOpen(true);
+  };
+
+  const handleModalSuccess = () => {
+    refetch();
+    showToast("Pedido atualizado com sucesso!", "success");
+  };
+
   return (
     <>
       <header className="mb-8 flex items-center justify-between">
-        <h2 className="text-3xl font-bold">Pedidos</h2>
+        <h2 className="text-3xl font-bold">Gerenciamento de Pedidos</h2>
       </header>
 
-      <div className="mb-6 flex flex-wrap items-center gap-4">
-        <div className="relative flex-1 min-w-[250px]">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary/50 dark:text-secondary/50">
-            search
-          </span>
-          <input
-            className="w-full rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 pl-10 pr-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-            placeholder="Pesquisar por ID ou cliente..."
-            type="text"
-          />
-        </div>
-        <div className="flex gap-4 flex-wrap">
-          <select className="rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 px-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent">
-            <option>Filtrar por status</option>
-            <option>Em andamento</option>
-            <option>Finalizado</option>
-            <option>Para entrega</option>
-            <option>Cancelado</option>
-          </select>
-          <input
-            className="rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 px-4 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-            type="date"
-          />
-        </div>
+      {/* Abas de status */}
+      <div className="mb-6 border-b border-primary/10 dark:border-secondary/10">
+        <nav className="-mb-px flex space-x-8 overflow-x-auto">
+          <button
+            onClick={() => handleTabChange("all")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+              activeTab === "all"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+            }`}
+          >
+            Todos
+          </button>
+          <button
+            onClick={() => handleTabChange("aguardando")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+              activeTab === "aguardando"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+            }`}
+          >
+            Aguardando Confirmação
+          </button>
+          <button
+            onClick={() => handleTabChange("separacao")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+              activeTab === "separacao"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+            }`}
+          >
+            Em Separação
+          </button>
+          <button
+            onClick={() => handleTabChange("caminho")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+              activeTab === "caminho"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+            }`}
+          >
+            A caminho
+          </button>
+          <button
+            onClick={() => handleTabChange("finalizado")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+              activeTab === "finalizado"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+            }`}
+          >
+            Finalizado
+          </button>
+          <button
+            onClick={() => handleTabChange("cancelado")}
+            className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+              activeTab === "cancelado"
+                ? "border-accent text-accent"
+                : "border-transparent text-primary/60 dark:text-secondary/60 hover:text-primary dark:hover:text-secondary hover:border-primary/30 dark:hover:border-secondary/30"
+            }`}
+          >
+            Cancelado
+          </button>
+        </nav>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-primary/10 dark:border-secondary/10">
-        <table className="min-w-full divide-y divide-primary/10 dark:divide-secondary/10">
-          <thead className="bg-white dark:bg-primary/80">
-            <tr>
-              <th
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-                scope="col"
-              >
-                ID Pedido
-              </th>
-              <th
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-                scope="col"
-              >
-                Cliente
-              </th>
-              <th
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-                scope="col"
-              >
-                Data
-              </th>
-              <th
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-                scope="col"
-              >
-                Status
-              </th>
-              <th
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-                scope="col"
-              >
-                Valor Total
-              </th>
-              <th
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider"
-                scope="col"
-              >
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-primary/10 dark:divide-secondary/10 bg-white dark:bg-primary">
-            {orders.map((order) => (
-              <tr key={order.id}>
-                <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
-                  {order.id}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {order.customer}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {order.date}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  <span
-                    className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${
-                      statusStyles[order.status] || ""
-                    }`}
-                  >
-                    {order.status}
-                  </span>
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                  {formatCurrency(order.total)}
-                </td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm space-x-1">
-                  <button
-                    className="p-2 text-primary/70 hover:text-accent dark:text-secondary/70 dark:hover:text-accent"
-                    title="Visualizar Detalhes"
-                  >
-                    <span className="material-symbols-outlined">
-                      visibility
-                    </span>
-                  </button>
+      {/* Estados de Loading e Erro */}
+      {isLoading && (
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center gap-2 text-primary/60 dark:text-secondary/60">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent"></div>
+            <span>Carregando pedidos...</span>
+          </div>
+        </div>
+      )}
 
-                  {order.status === "Em andamento" && (
-                    <>
-                      <button
-                        className="p-2 text-green-500 hover:text-green-700"
-                        title="Aprovar Pedido"
-                      >
-                        <span className="material-symbols-outlined">
-                          check_circle
-                        </span>
-                      </button>
-                      <button
-                        className="p-2 text-red-500 hover:text-red-700"
-                        title="Cancelar Pedido"
-                      >
-                        <span className="material-symbols-outlined">
-                          cancel
-                        </span>
-                      </button>
-                    </>
-                  )}
+      {error && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>
+        </div>
+      )}
 
-                  {order.status === "Para entrega" && (
-                    <button
-                      className="p-2 text-primary/70 hover:text-accent dark:text-secondary/70 dark:hover:text-accent"
-                      title="Marcar como Entregue"
-                    >
-                      <span className="material-symbols-outlined">
-                        local_shipping
-                      </span>
-                    </button>
-                  )}
-                </td>
+      {!isLoading && !error && (
+        <div className="overflow-x-auto rounded-xl border border-primary/10 dark:border-secondary/10">
+          <table className="min-w-full divide-y divide-primary/10 dark:divide-secondary/10">
+            <thead className="bg-white dark:bg-primary/80">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                  Pedido
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                  Cliente
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                  Data
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                  Total
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                  Ações
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-primary/10 dark:divide-secondary/10 bg-white dark:bg-primary">
+              {(orders?.length ?? 0) === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-12 text-center text-primary/60 dark:text-secondary/60"
+                  >
+                    Nenhum pedido encontrado
+                  </td>
+                </tr>
+              ) : (
+                (orders || []).map((order) => (
+                  <OrderRow
+                    key={order.id}
+                    order={order}
+                    onUpdateStatus={handleUpdateStatus}
+                    onCancelOrder={handleCancelOrder}
+                  />
+                ))
+              )}
+            </tbody>
+          </table>
+
+          {/* Paginação */}
+          <Pagination
+            currentPage={pagination.pageNumber}
+            totalPages={pagination.totalPages}
+            totalCount={pagination.totalCount}
+            pageSize={pagination.pageSize}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
+
+      {/* Modais */}
+      <UpdateOrderStatusModal
+        isOpen={isUpdateModalOpen}
+        onClose={() => setIsUpdateModalOpen(false)}
+        order={selectedOrder}
+        onSuccess={handleModalSuccess}
+      />
+
+      <CancelOrderModal
+        isOpen={isCancelModalOpen}
+        onClose={() => setIsCancelModalOpen(false)}
+        order={selectedOrder}
+        onSuccess={handleModalSuccess}
+      />
+
+      {/* Toast de notificação */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.isVisible}
+        onClose={hideToast}
+      />
     </>
   );
 };

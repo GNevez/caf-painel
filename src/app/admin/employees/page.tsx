@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { InactiveUserRow } from "@/components/users/InactiveUserRow";
+import { InactiveUserRow } from "@/components/employees/InactiveUserRow";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useUsers } from "@/hooks/useUsers";
 import { useInactiveUsers } from "@/hooks/useInactiveUsers";
