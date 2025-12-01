@@ -40,6 +40,7 @@ export interface Order {
   clienteId: number;
   clienteNome: string;
   clienteEmail: string;
+  clienteTelefone: string | null;
   status: OrderStatus;
   precoFrete: number | null;
   totalPedido: number;

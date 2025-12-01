@@ -12,7 +12,7 @@ export interface Customer {
   totalPedidos: number;
 }
 
-export function useCustomers() {
+export function useCustomers(ativo: boolean = true) {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export function useCustomers() {
     try {
       setIsLoading(true);
       setError(null);
-      const response = await apiRequest.get("/api/Cliente");
+      const response = await apiRequest.get(`/api/Cliente?ativo=${ativo}`);
       setCustomers(response.data);
     } catch (err: any) {
       console.error("Erro ao buscar clientes:", err);
@@ -33,7 +33,7 @@ export function useCustomers() {
 
   useEffect(() => {
     fetchCustomers();
-  }, []);
+  }, [ativo]);
 
   return {
     customers,

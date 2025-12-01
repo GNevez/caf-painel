@@ -16,17 +16,52 @@ interface Customer {
 
 interface CustomerRowProps {
   customer: Customer;
+  onToggleAtivo?: (id: number) => Promise<void>;
+  // indica quando a linha representa um cliente banido (para mostrar o ícone de desbanir)
+  isBanned?: boolean;
 }
 
 const statusMap: { [key: number]: { label: string; color: string } } = {
-  0: { label: "Pendente", color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400" },
-  1: { label: "Processando", color: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400" },
-  2: { label: "Enviado", color: "bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400" },
-  3: { label: "Entregue", color: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400" },
-  4: { label: "Cancelado", color: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400" },
+  0: {
+    label: "Pendente",
+    color:
+      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400",
+  },
+  1: {
+    label: "Processando",
+    color: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400",
+  },
+  2: {
+    label: "Enviado",
+    color:
+      "bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400",
+  },
+  3: {
+    label: "Entregue",
+    color:
+      "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400",
+  },
+  4: {
+    label: "Cancelado",
+    color: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400",
+  },
 };
 
-export function CustomerRow({ customer }: CustomerRowProps) {
+export function CustomerRow({
+  customer,
+  onToggleAtivo,
+  isBanned = false,
+}: CustomerRowProps) {
+  const [isToggling, setIsToggling] = useState(false);
+  const handleToggle = async () => {
+    if (!onToggleAtivo) return;
+    try {
+      setIsToggling(true);
+      await onToggleAtivo(customer.id);
+    } finally {
+      setIsToggling(false);
+    }
+  };
   const [isExpanded, setIsExpanded] = useState(false);
   const { orders, isLoading, fetchOrdersByCustomer } = useCustomerOrders();
 
@@ -62,7 +97,12 @@ export function CustomerRow({ customer }: CustomerRowProps) {
   };
 
   const calculateOrderTotal = (order: Order) => {
-    return order.totalPedido - order.descontoPorUnidade - order.descontoCupom + (order.precoFrete || 0);
+    return (
+      order.totalPedido -
+      order.descontoPorUnidade -
+      order.descontoCupom +
+      (order.precoFrete || 0)
+    );
   };
 
   return (
@@ -107,8 +147,47 @@ export function CustomerRow({ customer }: CustomerRowProps) {
         </td>
         <td className="whitespace-nowrap px-6 py-4 text-sm text-primary dark:text-secondary">
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
-            {customer.totalPedidos} {customer.totalPedidos === 1 ? "pedido" : "pedidos"}
+            {customer.totalPedidos}{" "}
+            {customer.totalPedidos === 1 ? "pedido" : "pedidos"}
           </span>
+        </td>
+        <td className="whitespace-nowrap px-6 py-4 text-sm text-primary dark:text-secondary">
+          <button
+            onClick={handleToggle}
+            disabled={isToggling}
+            title={
+              isToggling
+                ? "Processando..."
+                : isBanned
+                ? "Desbanir usuário"
+                : "Banir usuário"
+            }
+            className={`p-2 rounded-full inline-flex items-center justify-center ${
+              isToggling
+                ? "opacity-60 cursor-wait"
+                : isBanned
+                ? "hover:bg-green-50 dark:hover:bg-green-900/20"
+                : "hover:bg-red-50 dark:hover:bg-red-900/20"
+            }`}
+          >
+            {isToggling ? (
+              <div className="h-4 w-4 border-b-2 border-primary animate-spin" />
+            ) : isBanned ? (
+              <span
+                className="material-symbols-outlined text-green-600"
+                aria-hidden="true"
+              >
+                lock_open
+              </span>
+            ) : (
+              <span
+                className="material-symbols-outlined text-red-600"
+                aria-hidden="true"
+              >
+                block
+              </span>
+            )}
+          </button>
         </td>
       </tr>
 
@@ -120,7 +199,7 @@ export function CustomerRow({ customer }: CustomerRowProps) {
               <h4 className="text-sm font-medium text-primary dark:text-white mb-3">
                 Pedidos do Cliente
               </h4>
-              
+
               {isLoading ? (
                 <div className="flex items-center justify-center py-8">
                   <div className="flex items-center gap-2 text-primary/60 dark:text-secondary/60">
@@ -153,7 +232,8 @@ export function CustomerRow({ customer }: CustomerRowProps) {
                         </div>
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            statusMap[order.status]?.color || "bg-gray-100 text-gray-800"
+                            statusMap[order.status]?.color ||
+                            "bg-gray-100 text-gray-800"
                           }`}
                         >
                           {statusMap[order.status]?.label || "Desconhecido"}
@@ -199,7 +279,9 @@ export function CustomerRow({ customer }: CustomerRowProps) {
                         {order.descontoPorUnidade > 0 && (
                           <div className="flex justify-between text-xs text-green-600 dark:text-green-400">
                             <span>Desconto por quantidade:</span>
-                            <span>- {formatCurrency(order.descontoPorUnidade)}</span>
+                            <span>
+                              - {formatCurrency(order.descontoPorUnidade)}
+                            </span>
                           </div>
                         )}
                         {order.descontoCupom > 0 && (
@@ -216,16 +298,22 @@ export function CustomerRow({ customer }: CustomerRowProps) {
                         )}
                         <div className="flex justify-between text-sm font-medium text-primary dark:text-white pt-2 border-t border-primary/10 dark:border-white/10">
                           <span>Total:</span>
-                          <span>{formatCurrency(calculateOrderTotal(order))}</span>
+                          <span>
+                            {formatCurrency(calculateOrderTotal(order))}
+                          </span>
                         </div>
                         <div className="flex justify-between text-xs text-primary/60 dark:text-white/60">
                           <span>Pagamento:</span>
-                          <span className="capitalize">{order.metodoPagamento.replace("_", " ")}</span>
+                          <span className="capitalize">
+                            {order.metodoPagamento.replace("_", " ")}
+                          </span>
                         </div>
                         {order.codigoRastreamento && (
                           <div className="flex justify-between text-xs text-primary/60 dark:text-white/60">
                             <span>Rastreamento:</span>
-                            <span className="font-mono">{order.codigoRastreamento}</span>
+                            <span className="font-mono">
+                              {order.codigoRastreamento}
+                            </span>
                           </div>
                         )}
                       </div>

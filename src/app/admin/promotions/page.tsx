@@ -61,19 +61,21 @@ export default function PromotionsPage() {
   };
 
   return (
-    <main className="p-6">
+    <main>
       <header className="mb-8 flex items-center justify-between">
         <h2 className="text-3xl font-bold">Promoções</h2>
       </header>
 
       {error && (
-        <div className="mb-4 rounded border border-primary/10 bg-red-50 p-3 text-red-700">{error}</div>
+        <div className="mb-4 rounded border border-primary/10 bg-red-50 p-3 text-red-700">
+          {error}
+        </div>
       )}
 
-      <CupomModal 
-        isOpen={showCupomModal} 
-        onClose={() => setShowCupomModal(false)} 
-        onSubmit={handleCupomSubmit} 
+      <CupomModal
+        isOpen={showCupomModal}
+        onClose={() => setShowCupomModal(false)}
+        onSubmit={handleCupomSubmit}
       />
 
       <section className="mb-12">
@@ -91,12 +93,24 @@ export default function PromotionsPage() {
           <table className="min-w-full divide-y divide-primary/10">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">Código</th>
-                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">Valor</th>
-                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">Usos</th>
-                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">Validade</th>
-                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">Status</th>
-                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">Ações</th>
+                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">
+                  Código
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">
+                  Valor
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">
+                  Usos
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">
+                  Validade
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">
+                  Status
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold uppercase">
+                  Ações
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-primary/10">
@@ -104,20 +118,44 @@ export default function PromotionsPage() {
                 <tr key={c.id} className={!c.ativo ? "opacity-60" : ""}>
                   <td className="px-4 py-2 text-sm font-medium">{c.codigo}</td>
                   <td className="px-4 py-2 text-sm">
-                    {c.tipoDesconto === "percentual" ? `${c.valorDesconto}%` : currency(c.valorDesconto)}
+                    {c.tipoDesconto === "percentual"
+                      ? `${c.valorDesconto}%`
+                      : currency(c.valorDesconto)}
                   </td>
-                  <td className="px-4 py-2 text-sm">{c.quantidadeMaximaUsos ? `${c.quantidadeMaximaUsos - c.quantidadeUsosAtual}/${c.quantidadeMaximaUsos}` : "Ilimitado"}</td>
-                  <td className="px-4 py-2 text-sm">{c.dataExpiracao ? format(new Date(c.dataExpiracao), "dd/MM/yyyy HH:mm") : "—"}</td>
                   <td className="px-4 py-2 text-sm">
-                    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${c.ativo ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"}`}>
+                    {c.quantidadeMaximaUsos
+                      ? `${c.quantidadeMaximaUsos - c.quantidadeUsosAtual}/${
+                          c.quantidadeMaximaUsos
+                        }`
+                      : "Ilimitado"}
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    {c.dataExpiracao
+                      ? format(new Date(c.dataExpiracao), "dd/MM/yyyy HH:mm")
+                      : "—"}
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    <span
+                      className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
+                        c.ativo
+                          ? "bg-green-100 text-green-700"
+                          : "bg-gray-200 text-gray-700"
+                      }`}
+                    >
                       {c.ativo ? "Ativo" : "Inativo"}
                     </span>
                   </td>
                   <td className="px-4 py-2 text-sm space-x-2">
-                    <button onClick={() => toggleCupom(c.id)} className="rounded border border-primary/10 px-3 py-1 text-xs hover:bg-gray-50">
+                    <button
+                      onClick={() => toggleCupom(c.id)}
+                      className="rounded border border-primary/10 px-3 py-1 text-xs hover:bg-gray-50"
+                    >
                       {c.ativo ? "Desativar" : "Ativar"}
                     </button>
-                    <button onClick={() => deleteCupom(c.id)} className="rounded border border-primary/10 px-3 py-1 text-xs text-red-600 hover:bg-red-50">
+                    <button
+                      onClick={() => deleteCupom(c.id)}
+                      className="rounded border border-primary/10 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
+                    >
                       Excluir
                     </button>
                   </td>
@@ -125,7 +163,9 @@ export default function PromotionsPage() {
               ))}
               {cupons.length === 0 && (
                 <tr>
-                  <td className="px-4 py-6 text-sm text-gray-500" colSpan={6}>Nenhum cupom cadastrado.</td>
+                  <td className="px-4 py-6 text-sm text-gray-500" colSpan={6}>
+                    Nenhum cupom cadastrado.
+                  </td>
                 </tr>
               )}
             </tbody>
@@ -141,29 +181,69 @@ export default function PromotionsPage() {
           <form onSubmit={submitFaixas} className="space-y-6">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               <div>
-                <label className="mb-2 block text-sm font-medium" htmlFor="promo-2">2 óculos por</label>
+                <label
+                  className="mb-2 block text-sm font-medium"
+                  htmlFor="promo-2"
+                >
+                  2 óculos por
+                </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">R$</span>
-                  <input id="promo-2" className="w-full rounded-lg border border-primary/10 py-2 pl-9 pr-4 text-sm" value={preco2} onChange={(e) => setPreco2(e.target.value)} />
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                    R$
+                  </span>
+                  <input
+                    id="promo-2"
+                    className="w-full rounded-lg border border-primary/10 py-2 pl-9 pr-4 text-sm"
+                    value={preco2}
+                    onChange={(e) => setPreco2(e.target.value)}
+                  />
                 </div>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium" htmlFor="promo-3">3 óculos por</label>
+                <label
+                  className="mb-2 block text-sm font-medium"
+                  htmlFor="promo-3"
+                >
+                  3 óculos por
+                </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">R$</span>
-                  <input id="promo-3" className="w-full rounded-lg border border-primary/10 py-2 pl-9 pr-4 text-sm" value={preco3} onChange={(e) => setPreco3(e.target.value)} />
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                    R$
+                  </span>
+                  <input
+                    id="promo-3"
+                    className="w-full rounded-lg border border-primary/10 py-2 pl-9 pr-4 text-sm"
+                    value={preco3}
+                    onChange={(e) => setPreco3(e.target.value)}
+                  />
                 </div>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium" htmlFor="promo-4">4 óculos por</label>
+                <label
+                  className="mb-2 block text-sm font-medium"
+                  htmlFor="promo-4"
+                >
+                  4 óculos por
+                </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">R$</span>
-                  <input id="promo-4" className="w-full rounded-lg border border-primary/10 py-2 pl-9 pr-4 text-sm" value={preco4} onChange={(e) => setPreco4(e.target.value)} />
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                    R$
+                  </span>
+                  <input
+                    id="promo-4"
+                    className="w-full rounded-lg border border-primary/10 py-2 pl-9 pr-4 text-sm"
+                    value={preco4}
+                    onChange={(e) => setPreco4(e.target.value)}
+                  />
                 </div>
               </div>
             </div>
             <div className="flex justify-end">
-              <button disabled={savingFaixas} className="rounded-lg bg-yellow-300 px-6 py-2.5 text-sm font-medium text-black hover:bg-yellow-400 disabled:opacity-50" type="submit">
+              <button
+                disabled={savingFaixas}
+                className="rounded-lg bg-yellow-300 px-6 py-2.5 text-sm font-medium text-black hover:bg-yellow-400 disabled:opacity-50"
+                type="submit"
+              >
                 {savingFaixas ? "Salvando..." : "Salvar Alterações"}
               </button>
             </div>

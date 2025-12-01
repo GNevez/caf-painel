@@ -136,23 +136,39 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
               {/* Informações do Cliente */}
               <div>
                 <h4 className="text-sm font-semibold text-primary dark:text-white mb-3 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">person</span>
+                  <span className="material-symbols-outlined text-lg">
+                    person
+                  </span>
                   Informações do Cliente
                 </h4>
                 <div className="bg-white dark:bg-primary rounded-lg p-4 border border-primary/10 dark:border-white/10">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     <div>
-                      <span className="text-primary/60 dark:text-white/60">Nome:</span>
+                      <span className="text-primary/60 dark:text-white/60">
+                        Nome:
+                      </span>
                       <span className="ml-2 text-primary dark:text-white font-medium">
                         {order.clienteNome}
                       </span>
                     </div>
                     <div>
-                      <span className="text-primary/60 dark:text-white/60">E-mail:</span>
+                      <span className="text-primary/60 dark:text-white/60">
+                        E-mail:
+                      </span>
                       <span className="ml-2 text-primary dark:text-white font-medium">
                         {order.clienteEmail}
                       </span>
                     </div>
+                    {order.clienteTelefone && (
+                      <div>
+                        <span className="text-primary/60 dark:text-white/60">
+                          Telefone:
+                        </span>
+                        <span className="ml-2 text-primary dark:text-white font-medium">
+                          {order.clienteTelefone}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -160,17 +176,23 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
               {/* Endereço de Entrega */}
               <div>
                 <h4 className="text-sm font-semibold text-primary dark:text-white mb-3 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">location_on</span>
+                  <span className="material-symbols-outlined text-lg">
+                    location_on
+                  </span>
                   Endereço de Entrega
                 </h4>
                 <div className="bg-white dark:bg-primary rounded-lg p-4 border border-primary/10 dark:border-white/10">
                   <div className="text-sm text-primary dark:text-white space-y-1">
                     <p>
-                      {order.enderecoEntrega.logradouro}, {order.enderecoEntrega.numero}
-                      {order.enderecoEntrega.complemento && ` - ${order.enderecoEntrega.complemento}`}
+                      {order.enderecoEntrega.logradouro},{" "}
+                      {order.enderecoEntrega.numero}
+                      {order.enderecoEntrega.complemento &&
+                        ` - ${order.enderecoEntrega.complemento}`}
                     </p>
                     <p>
-                      {order.enderecoEntrega.bairro} - {order.enderecoEntrega.cidade}/{order.enderecoEntrega.estado}
+                      {order.enderecoEntrega.bairro} -{" "}
+                      {order.enderecoEntrega.cidade}/
+                      {order.enderecoEntrega.estado}
                     </p>
                     <p className="text-primary/60 dark:text-white/60">
                       CEP: {order.enderecoEntrega.cep}
@@ -182,13 +204,18 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
               {/* Itens do Pedido */}
               <div>
                 <h4 className="text-sm font-semibold text-primary dark:text-white mb-3 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">shopping_bag</span>
+                  <span className="material-symbols-outlined text-lg">
+                    shopping_bag
+                  </span>
                   Itens do Pedido ({order.itens?.length ?? 0})
                 </h4>
                 <div className="bg-white dark:bg-primary rounded-lg border border-primary/10 dark:border-white/10 overflow-hidden">
                   <div className="divide-y divide-primary/10 dark:divide-white/10">
                     {(order.itens || []).map((item) => (
-                      <div key={item.id} className="p-4 flex items-center gap-4">
+                      <div
+                        key={item.id}
+                        className="p-4 flex items-center gap-4"
+                      >
                         <img
                           src={`http://localhost:5006${item.produtoImagem}`}
                           alt={item.produtoNome}
@@ -216,7 +243,9 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
                               )}
                             </span>
                             <span>Quantidade: {item.quantidade}</span>
-                            <span>Unitário: {formatCurrency(item.produtoPreco)}</span>
+                            <span>
+                              Unitário: {formatCurrency(item.produtoPreco)}
+                            </span>
                           </div>
                         </div>
                         <div className="text-right flex-shrink-0">
@@ -233,13 +262,17 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
               {/* Resumo Financeiro */}
               <div>
                 <h4 className="text-sm font-semibold text-primary dark:text-white mb-3 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">receipt</span>
+                  <span className="material-symbols-outlined text-lg">
+                    receipt
+                  </span>
                   Resumo Financeiro
                 </h4>
                 <div className="bg-white dark:bg-primary rounded-lg p-4 border border-primary/10 dark:border-white/10">
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-primary/60 dark:text-white/60">Subtotal:</span>
+                      <span className="text-primary/60 dark:text-white/60">
+                        Subtotal:
+                      </span>
                       <span className="text-primary dark:text-white font-medium">
                         {formatCurrency(order.totalPedido)}
                       </span>
@@ -247,7 +280,9 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
                     {order.descontoPorUnidade > 0 && (
                       <div className="flex justify-between text-green-600 dark:text-green-400">
                         <span>Desconto por Quantidade:</span>
-                        <span>- {formatCurrency(order.descontoPorUnidade)}</span>
+                        <span>
+                          - {formatCurrency(order.descontoPorUnidade)}
+                        </span>
                       </div>
                     )}
                     {order.descontoCupom > 0 && (
@@ -256,17 +291,24 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
                         <span>- {formatCurrency(order.descontoCupom)}</span>
                       </div>
                     )}
-                    {order.precoFrete !== null && order.precoFrete !== undefined && (
-                      <div className="flex justify-between">
-                        <span className="text-primary/60 dark:text-white/60">Frete:</span>
-                        <span className="text-primary dark:text-white font-medium">
-                          {order.precoFrete === 0 ? "Grátis" : formatCurrency(order.precoFrete)}
-                        </span>
-                      </div>
-                    )}
+                    {order.precoFrete !== null &&
+                      order.precoFrete !== undefined && (
+                        <div className="flex justify-between">
+                          <span className="text-primary/60 dark:text-white/60">
+                            Frete:
+                          </span>
+                          <span className="text-primary dark:text-white font-medium">
+                            {order.precoFrete === 0
+                              ? "Grátis"
+                              : formatCurrency(order.precoFrete)}
+                          </span>
+                        </div>
+                      )}
                     <div className="border-t border-primary/10 dark:border-white/10 pt-2 mt-2">
                       <div className="flex justify-between text-base">
-                        <span className="font-semibold text-primary dark:text-white">Total:</span>
+                        <span className="font-semibold text-primary dark:text-white">
+                          Total:
+                        </span>
                         <span className="font-bold text-primary dark:text-white">
                           {formatCurrency(calculateOrderTotal())}
                         </span>
@@ -279,7 +321,9 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
               {/* Informações Adicionais */}
               <div>
                 <h4 className="text-sm font-semibold text-primary dark:text-white mb-3 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">info</span>
+                  <span className="material-symbols-outlined text-lg">
+                    info
+                  </span>
                   Informações Adicionais
                 </h4>
                 <div className="bg-white dark:bg-primary rounded-lg p-4 border border-primary/10 dark:border-white/10">
@@ -330,16 +374,17 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
                         </span>
                       </div>
                     )}
-                    {order.status === OrderStatus.Cancelado && order.motivoCancelamento && (
-                      <div className="md:col-span-2">
-                        <span className="text-red-600 dark:text-red-400 block mb-1 font-semibold">
-                          Motivo do Cancelamento:
-                        </span>
-                        <span className="text-primary dark:text-white bg-red-50 dark:bg-red-900/20 p-2 rounded block">
-                          {order.motivoCancelamento}
-                        </span>
-                      </div>
-                    )}
+                    {order.status === OrderStatus.Cancelado &&
+                      order.motivoCancelamento && (
+                        <div className="md:col-span-2">
+                          <span className="text-red-600 dark:text-red-400 block mb-1 font-semibold">
+                            Motivo do Cancelamento:
+                          </span>
+                          <span className="text-primary dark:text-white bg-red-50 dark:bg-red-900/20 p-2 rounded block">
+                            {order.motivoCancelamento}
+                          </span>
+                        </div>
+                      )}
                   </div>
                 </div>
               </div>

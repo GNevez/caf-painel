@@ -99,7 +99,7 @@ export const EditCategoriaModal = ({
               <h3 className="text-lg font-semibold text-primary dark:text-white">
                 Informações Básicas
               </h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Nome */}
                 <div className="space-y-2">
@@ -113,7 +113,9 @@ export const EditCategoriaModal = ({
                     placeholder="Ex: Óculos de Sol"
                   />
                   {errors.nome && (
-                    <span className="text-red-500 text-xs">{errors.nome.message}</span>
+                    <span className="text-red-500 text-xs">
+                      {errors.nome.message}
+                    </span>
                   )}
                 </div>
 
@@ -129,7 +131,9 @@ export const EditCategoriaModal = ({
                     placeholder="Ex: Coleção Verão 2024"
                   />
                   {errors.titulo && (
-                    <span className="text-red-500 text-xs">{errors.titulo.message}</span>
+                    <span className="text-red-500 text-xs">
+                      {errors.titulo.message}
+                    </span>
                   )}
                 </div>
               </div>
@@ -146,7 +150,9 @@ export const EditCategoriaModal = ({
                   placeholder="Ex: Descubra nossa nova coleção de óculos de sol"
                 />
                 {errors.mensagem && (
-                  <span className="text-red-500 text-xs">{errors.mensagem.message}</span>
+                  <span className="text-red-500 text-xs">
+                    {errors.mensagem.message}
+                  </span>
                 )}
               </div>
             </div>
@@ -156,18 +162,24 @@ export const EditCategoriaModal = ({
               <h3 className="text-lg font-semibold text-primary dark:text-white">
                 Banner da Categoria
               </h3>
-              
+
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-primary dark:text-white">
                   Imagem do Banner
                 </label>
                 <ImageInput
                   onChangeFile={(file) => setValue("banner", file)}
-                  existingImageUrl={categoria?.banner ? `http://localhost:5006${categoria.banner}` : undefined}
+                  existingImageUrl={
+                    categoria?.banner
+                      ? `http://localhost:5006${categoria.banner}`
+                      : undefined
+                  }
                   showRemoveButton={true}
                 />
-                {errors.banner && (
-                  <span className="text-red-500 text-xs">{errors.banner.message}</span>
+                {errors.banner?.message && (
+                  <span className="text-red-500 text-xs">
+                    {String(errors.banner.message)}
+                  </span>
                 )}
               </div>
             </div>
