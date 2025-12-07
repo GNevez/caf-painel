@@ -434,16 +434,24 @@ export default function DashboardPage() {
         </div>
         <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
           <h4 className="text-base font-medium">Taxa de Conversão</h4>
-          <p className="mt-2 text-3xl font-bold">--</p>
+          <p className="mt-2 text-3xl font-bold">
+            {summary?.visitantes && summary.visitantes > 0
+              ? formatPercent((summary.totalPedidos / summary.visitantes) * 100)
+              : "--"}
+          </p>
           <p className="mt-1 text-xs text-gray-500">
-            Requer rastreamento de visitas
+            {summary?.visitantes ? "Últimos 7 dias" : "Aguardando dados"}
           </p>
         </div>
         <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
           <h4 className="text-base font-medium">Visitantes/Sessões</h4>
-          <p className="mt-2 text-3xl font-bold">--</p>
+          <p className="mt-2 text-3xl font-bold">
+            {summary?.visitantes && summary?.sessoes
+              ? `${summary.visitantes.toLocaleString()} / ${summary.sessoes.toLocaleString()}`
+              : "--"}
+          </p>
           <p className="mt-1 text-xs text-gray-500">
-            Requer integração analytics
+            {summary?.visitantes ? "Últimos 7 dias" : "Aguardando dados"}
           </p>
         </div>
       </div>
@@ -454,7 +462,12 @@ export default function DashboardPage() {
         <p className="text-sm text-gray-600 mb-4">
           Interação dos usuarios com a loja.
         </p>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-5">
+
+        {/* Historical Analytics (30 days) */}
+        <h4 className="text-lg font-semibold mb-3 text-primary">
+          📊 Dados Históricos (Últimos 30 dias)
+        </h4>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 mb-6">
           <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
             <h4 className="text-sm font-medium text-gray-600">
               Taxa de Abandono de Carrinho
@@ -470,9 +483,15 @@ export default function DashboardPage() {
             <h4 className="text-sm font-medium text-gray-600">
               Taxa de Rejeição
             </h4>
-            <p className="mt-2 text-2xl font-bold">--</p>
+            <p className="mt-2 text-2xl font-bold">
+              {behaviorData && typeof behaviorData.bounceRate === "number"
+                ? formatPercent(behaviorData.bounceRate)
+                : "--"}
+            </p>
             <p className="mt-1 text-xs text-gray-500">
-              Requer integração analytics
+              {behaviorData && typeof behaviorData.bounceRate === "number"
+                ? "Últimos 30 dias"
+                : "Aguardando dados"}
             </p>
           </div>
           <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
@@ -484,19 +503,112 @@ export default function DashboardPage() {
             </p>
             <p className="mt-1 text-xs text-gray-500">Média por cliente</p>
           </div>
+        </div>
+
+        {/* Historical Top Pages and Products */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 mb-6">
           <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
-            <h4 className="text-sm font-medium text-gray-600">
-              Produtos Mais Vistos
+            <h4 className="text-sm font-medium text-gray-600 mb-2">
+              Produtos Mais Vistos (Últimos 30 dias)
             </h4>
-            <p className="mt-2 text-xl font-bold">--</p>
-            <p className="mt-1 text-xs text-gray-500">Requer rastreamento</p>
+            {behaviorData &&
+            Array.isArray(behaviorData.mostViewedProductsHistorical) &&
+            behaviorData.mostViewedProductsHistorical.length > 0 ? (
+              <div className="space-y-1">
+                {behaviorData.mostViewedProductsHistorical.slice(0, 5).map((p, i) => (
+                  <div key={i} className="text-xs">
+                    <span className="font-medium">
+                      {i + 1}. {p.productName}
+                    </span>
+                    <div className="text-gray-500">{p.views} visualizações</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <p className="mt-2 text-xl font-bold">--</p>
+                <p className="mt-1 text-xs text-gray-500">Aguardando dados</p>
+              </>
+            )}
           </div>
           <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
-            <h4 className="text-sm font-medium text-gray-600">
-              Páginas Mais Acessadas
+            <h4 className="text-sm font-medium text-gray-600 mb-2">
+              Páginas Mais Acessadas (Últimos 30 dias)
             </h4>
-            <p className="mt-2 text-xl font-bold">--</p>
-            <p className="mt-1 text-xs text-gray-500">Requer rastreamento</p>
+            {behaviorData &&
+            Array.isArray(behaviorData.mostAccessedPagesHistorical) &&
+            behaviorData.mostAccessedPagesHistorical.length > 0 ? (
+              <div className="space-y-1">
+                {behaviorData.mostAccessedPagesHistorical.slice(0, 5).map((p, i) => (
+                  <div key={i} className="text-xs">
+                    <span className="font-medium">{p.pagePath}</span>
+                    <div className="text-gray-500">{p.views} visualizações</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <p className="mt-2 text-xl font-bold">--</p>
+                <p className="mt-1 text-xs text-gray-500">Aguardando dados</p>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Realtime Analytics (30 minutes) */}
+        <h4 className="text-lg font-semibold mb-3 text-accent">
+          ⚡ Dados em Tempo Real (Últimos 30 minutos)
+        </h4>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="rounded-xl border border-accent/20 bg-accent/5 p-6">
+            <h4 className="text-sm font-medium text-gray-600 mb-2">
+              Produtos Mais Vistos Agora
+            </h4>
+            {behaviorData &&
+            Array.isArray(behaviorData.mostViewedProductsRealtime) &&
+            behaviorData.mostViewedProductsRealtime.length > 0 ? (
+              <div className="space-y-1">
+                {behaviorData.mostViewedProductsRealtime.slice(0, 5).map((p, i) => (
+                  <div key={i} className="text-xs">
+                    <span className="font-medium">
+                      {i + 1}. {p.productName}
+                    </span>
+                    <div className="text-gray-500">{p.views} visualizações</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <p className="mt-2 text-xl font-bold">--</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  Nenhum produto sendo visualizado
+                </p>
+              </>
+            )}
+          </div>
+          <div className="rounded-xl border border-accent/20 bg-accent/5 p-6">
+            <h4 className="text-sm font-medium text-gray-600 mb-2">
+              Páginas Mais Acessadas Agora
+            </h4>
+            {behaviorData &&
+            Array.isArray(behaviorData.mostAccessedPagesRealtime) &&
+            behaviorData.mostAccessedPagesRealtime.length > 0 ? (
+              <div className="space-y-1">
+                {behaviorData.mostAccessedPagesRealtime.slice(0, 5).map((p, i) => (
+                  <div key={i} className="text-xs">
+                    <span className="font-medium">{p.pagePath}</span>
+                    <div className="text-gray-500">{p.views} visualizações</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <p className="mt-2 text-xl font-bold">--</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  Nenhuma página sendo acessada
+                </p>
+              </>
+            )}
           </div>
         </div>
       </div>

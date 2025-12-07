@@ -11,6 +11,8 @@ export type DashboardSummary = {
   totalPedidos: number;
   ticketMedio: number;
   clientesAtivos: number;
+  visitantes?: number | null;
+  sessoes?: number | null;
 };
 
 export function useDashboardSummary() {
@@ -22,17 +24,22 @@ export function useDashboardSummary() {
     try {
       setIsLoading(true);
       setError(null);
-      const res = await apiRequest.get<DashboardSummary>("/api/Dashboard/summary");
+      const res = await apiRequest.get<DashboardSummary>(
+        "/api/Dashboard/summary"
+      );
       const d = res.data as any;
       setData({
-        totalEntradas: typeof d?.totalEntradas === "number" ? d.totalEntradas : 0,
+        totalEntradas:
+          typeof d?.totalEntradas === "number" ? d.totalEntradas : 0,
         totalSaidas: typeof d?.totalSaidas === "number" ? d.totalSaidas : 0,
         saldo: typeof d?.saldo === "number" ? d.saldo : 0,
         vendasTotais: typeof d?.vendasTotais === "number" ? d.vendasTotais : 0,
-        pedidosPendentes: typeof d?.pedidosPendentes === "number" ? d.pedidosPendentes : 0,
+        pedidosPendentes:
+          typeof d?.pedidosPendentes === "number" ? d.pedidosPendentes : 0,
         totalPedidos: typeof d?.totalPedidos === "number" ? d.totalPedidos : 0,
         ticketMedio: typeof d?.ticketMedio === "number" ? d.ticketMedio : 0,
-        clientesAtivos: typeof d?.clientesAtivos === "number" ? d.clientesAtivos : 0,
+        clientesAtivos:
+          typeof d?.clientesAtivos === "number" ? d.clientesAtivos : 0,
       });
     } catch (err: any) {
       setError(err.message || "Erro ao carregar resumo");
@@ -66,11 +73,16 @@ export function useDashboardSeries(metric: SeriesMetric, range: SeriesRange) {
       const res = await apiRequest.get<{ labels: string[]; data: number[] }>(
         `/api/Dashboard/series?metric=${metric}&range=${range}`
       );
-      console.log('📊 Dashboard Series Response:', { metric, range, labels: res.data?.labels, data: res.data?.data });
+      console.log("📊 Dashboard Series Response:", {
+        metric,
+        range,
+        labels: res.data?.labels,
+        data: res.data?.data,
+      });
       setLabels(Array.isArray(res.data?.labels) ? res.data.labels : []);
       setValues(Array.isArray(res.data?.data) ? res.data.data : []);
     } catch (err: any) {
-      console.error('❌ Error fetching series:', err);
+      console.error("❌ Error fetching series:", err);
       setError(err.message || "Erro ao carregar série");
     } finally {
       setIsLoading(false);
@@ -86,10 +98,16 @@ export function useDashboardSeries(metric: SeriesMetric, range: SeriesRange) {
 }
 
 // Função para buscar o valor de um ponto específico do gráfico
-export async function fetchSeriesPointValue(metric: SeriesMetric, date: string, granularity: "day" | "month" | "year"): Promise<number> {
+export async function fetchSeriesPointValue(
+  metric: SeriesMetric,
+  date: string,
+  granularity: "day" | "month" | "year"
+): Promise<number> {
   try {
     const res = await apiRequest.get<{ date: string; value: number }>(
-      `/api/Dashboard/series/point?metric=${metric}&date=${encodeURIComponent(date)}&granularity=${granularity}`
+      `/api/Dashboard/series/point?metric=${metric}&date=${encodeURIComponent(
+        date
+      )}&granularity=${granularity}`
     );
     return typeof res.data?.value === "number" ? res.data.value : 0;
   } catch (err) {
@@ -118,7 +136,9 @@ export function useRecentOrders(limit = 7) {
     try {
       setIsLoading(true);
       setError(null);
-      const res = await apiRequest.get<RecentOrder[]>(`/api/Dashboard/recent-orders?limit=${limit}`);
+      const res = await apiRequest.get<RecentOrder[]>(
+        `/api/Dashboard/recent-orders?limit=${limit}`
+      );
       const items = Array.isArray(res.data) ? res.data : [];
       setOrders(items);
     } catch (err: any) {
@@ -138,9 +158,19 @@ export function useRecentOrders(limit = 7) {
 export type BehaviorAnalytics = {
   cartAbandonmentRate: number;
   customerLTV: number;
-  bounceRate: number | string;
-  mostViewedProducts: string;
-  mostAccessedPages: string;
+  bounceRate: number;
+  mostViewedProductsHistorical:
+    | Array<{ productName: string; views: number }>
+    | string;
+  mostAccessedPagesHistorical:
+    | Array<{ pagePath: string; views: number }>
+    | string;
+  mostViewedProductsRealtime:
+    | Array<{ productName: string; views: number }>
+    | string;
+  mostAccessedPagesRealtime:
+    | Array<{ pagePath: string; views: number }>
+    | string;
 };
 
 export function useBehaviorAnalytics() {
