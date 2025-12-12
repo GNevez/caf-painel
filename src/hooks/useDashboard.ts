@@ -163,13 +163,13 @@ export type BehaviorAnalytics = {
     | Array<{ productName: string; views: number }>
     | string;
   mostAccessedPagesHistorical:
-    | Array<{ pagePath: string; views: number }>
+    | Array<{ pagePath: string; pageTitle?: string; views: number }>
     | string;
   mostViewedProductsRealtime:
     | Array<{ productName: string; views: number }>
     | string;
   mostAccessedPagesRealtime:
-    | Array<{ pagePath: string; views: number }>
+    | Array<{ pagePath: string; pageTitle?: string; views: number }>
     | string;
 };
 

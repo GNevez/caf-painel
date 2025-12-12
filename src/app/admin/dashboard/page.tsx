@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useFlashMessages } from "@/lib/useFlashMessage";
 import StatCard from "./components/statCard";
+import Link from "next/link";
 import {
   useDashboardSummary,
   useDashboardSeries,
@@ -12,6 +13,7 @@ import {
   type SeriesMetric,
   type SeriesRange,
 } from "@/hooks/useDashboard";
+import { getFrontendURL } from "@/lib/api";
 
 const formatCurrency = (value: number) => {
   const safe = typeof value === "number" && isFinite(value) ? value : 0;
@@ -66,6 +68,14 @@ export default function DashboardPage() {
   // Product performance
   const { data: productData } = useProductPerformance();
 
+  // Estados para expandir rankings
+  const [expandedProductsHistorical, setExpandedProductsHistorical] =
+    useState(false);
+  const [expandedPagesHistorical, setExpandedPagesHistorical] = useState(false);
+  const [expandedProductsRealtime, setExpandedProductsRealtime] =
+    useState(false);
+  const [expandedPagesRealtime, setExpandedPagesRealtime] = useState(false);
+
   // Função para lidar com hover nas bolinhas
   const handlePointHover = async (
     x: number,
@@ -108,7 +118,11 @@ export default function DashboardPage() {
     setTooltip({ x, y, date, value: null, loading: true });
 
     // Buscar valor do backend
-    const value = await fetchSeriesPointValue(metric, formattedDate, granularity as any);
+    const value = await fetchSeriesPointValue(
+      metric,
+      formattedDate,
+      granularity as any
+    );
 
     // Atualizar tooltip com valor
     setTooltip({ x, y, date, value, loading: false });
@@ -507,50 +521,138 @@ export default function DashboardPage() {
 
         {/* Historical Top Pages and Products */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 mb-6">
+          {/* Top Produtos */}
           <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
-            <h4 className="text-sm font-medium text-gray-600 mb-2">
-              Produtos Mais Vistos (Últimos 30 dias)
-            </h4>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-sm font-medium text-gray-600">
+                🏆 Produtos Mais Vistos (Últimos 30 dias)
+              </h4>
+            </div>
             {behaviorData &&
             Array.isArray(behaviorData.mostViewedProductsHistorical) &&
             behaviorData.mostViewedProductsHistorical.length > 0 ? (
-              <div className="space-y-1">
-                {behaviorData.mostViewedProductsHistorical.slice(0, 5).map((p, i) => (
-                  <div key={i} className="text-xs">
-                    <span className="font-medium">
-                      {i + 1}. {p.productName}
-                    </span>
-                    <div className="text-gray-500">{p.views} visualizações</div>
-                  </div>
-                ))}
-              </div>
-            ) : (
               <>
-                <p className="mt-2 text-xl font-bold">--</p>
-                <p className="mt-1 text-xs text-gray-500">Aguardando dados</p>
+                <div
+                  className={`space-y-2 ${
+                    expandedProductsHistorical
+                      ? "max-h-96 overflow-y-auto pr-2"
+                      : ""
+                  }`}
+                >
+                  {behaviorData.mostViewedProductsHistorical
+                    .slice(0, expandedProductsHistorical ? 15 : 5)
+                    .map((p, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                      >
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/20 text-accent font-bold text-sm">
+                            {i + 1}
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-medium text-sm text-gray-900">
+                              {p.productName}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {p.views} visualizações
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+                {behaviorData.mostViewedProductsHistorical.length > 5 && (
+                  <button
+                    onClick={() =>
+                      setExpandedProductsHistorical(!expandedProductsHistorical)
+                    }
+                    className="w-full mt-3 text-xs text-accent hover:text-accent/80 font-medium transition-colors"
+                  >
+                    {expandedProductsHistorical
+                      ? "← Ver menos"
+                      : `Ver mais (${
+                          behaviorData.mostViewedProductsHistorical.length - 5
+                        }+) →`}
+                  </button>
+                )}
               </>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-2xl font-bold text-gray-300">--</p>
+                <p className="mt-1 text-xs text-gray-500">Aguardando dados</p>
+              </div>
             )}
           </div>
+          {/* Top Páginas */}
           <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
-            <h4 className="text-sm font-medium text-gray-600 mb-2">
-              Páginas Mais Acessadas (Últimos 30 dias)
-            </h4>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-sm font-medium text-gray-600">
+                📊 Páginas Mais Acessadas (Últimos 30 dias)
+              </h4>
+            </div>
             {behaviorData &&
             Array.isArray(behaviorData.mostAccessedPagesHistorical) &&
             behaviorData.mostAccessedPagesHistorical.length > 0 ? (
-              <div className="space-y-1">
-                {behaviorData.mostAccessedPagesHistorical.slice(0, 5).map((p, i) => (
-                  <div key={i} className="text-xs">
-                    <span className="font-medium">{p.pagePath}</span>
-                    <div className="text-gray-500">{p.views} visualizações</div>
-                  </div>
-                ))}
-              </div>
-            ) : (
               <>
-                <p className="mt-2 text-xl font-bold">--</p>
-                <p className="mt-1 text-xs text-gray-500">Aguardando dados</p>
+                <div
+                  className={`space-y-2 ${
+                    expandedPagesHistorical
+                      ? "max-h-96 overflow-y-auto pr-2"
+                      : ""
+                  }`}
+                >
+                  {behaviorData.mostAccessedPagesHistorical
+                    .slice(0, expandedPagesHistorical ? 15 : 5)
+                    .map((p, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                      >
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold text-sm">
+                            {i + 1}
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-medium text-sm text-gray-900">
+                              {p.pageTitle || p.pagePath}
+                            </div>
+                            <Link
+                              href={`${getFrontendURL()}${p.pagePath}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-blue-600 hover:text-blue-800 hover:underline"
+                            >
+                              {p.pagePath}
+                            </Link>
+                            <div className="text-xs text-gray-500 mt-1">
+                              {p.views} visualizações
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+                {behaviorData.mostAccessedPagesHistorical.length > 5 && (
+                  <button
+                    onClick={() =>
+                      setExpandedPagesHistorical(!expandedPagesHistorical)
+                    }
+                    className="w-full mt-3 text-xs text-accent hover:text-accent/80 font-medium transition-colors"
+                  >
+                    {expandedPagesHistorical
+                      ? "← Ver menos"
+                      : `Ver mais (${
+                          behaviorData.mostAccessedPagesHistorical.length - 5
+                        }+) →`}
+                  </button>
+                )}
               </>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-2xl font-bold text-gray-300">--</p>
+                <p className="mt-1 text-xs text-gray-500">Aguardando dados</p>
+              </div>
             )}
           </div>
         </div>
@@ -560,54 +662,140 @@ export default function DashboardPage() {
           ⚡ Dados em Tempo Real (Últimos 30 minutos)
         </h4>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* Top Produtos Realtime */}
           <div className="rounded-xl border border-accent/20 bg-accent/5 p-6">
-            <h4 className="text-sm font-medium text-gray-600 mb-2">
-              Produtos Mais Vistos Agora
-            </h4>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-sm font-medium text-gray-600">
+                🔥 Produtos Mais Vistos Agora
+              </h4>
+            </div>
             {behaviorData &&
             Array.isArray(behaviorData.mostViewedProductsRealtime) &&
             behaviorData.mostViewedProductsRealtime.length > 0 ? (
-              <div className="space-y-1">
-                {behaviorData.mostViewedProductsRealtime.slice(0, 5).map((p, i) => (
-                  <div key={i} className="text-xs">
-                    <span className="font-medium">
-                      {i + 1}. {p.productName}
-                    </span>
-                    <div className="text-gray-500">{p.views} visualizações</div>
-                  </div>
-                ))}
-              </div>
-            ) : (
               <>
-                <p className="mt-2 text-xl font-bold">--</p>
+                <div
+                  className={`space-y-2 ${
+                    expandedProductsRealtime
+                      ? "max-h-96 overflow-y-auto pr-2"
+                      : ""
+                  }`}
+                >
+                  {behaviorData.mostViewedProductsRealtime
+                    .slice(0, expandedProductsRealtime ? 15 : 5)
+                    .map((p, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-3 rounded-lg bg-white hover:bg-accent/10 transition-colors"
+                      >
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-accent text-white font-bold text-sm">
+                            {i + 1}
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-medium text-sm text-gray-900">
+                              {p.productName}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {p.views} visualizações
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+                {behaviorData.mostViewedProductsRealtime.length > 5 && (
+                  <button
+                    onClick={() =>
+                      setExpandedProductsRealtime(!expandedProductsRealtime)
+                    }
+                    className="w-full mt-3 text-xs text-accent hover:text-accent/80 font-medium transition-colors"
+                  >
+                    {expandedProductsRealtime
+                      ? "← Ver menos"
+                      : `Ver mais (${
+                          behaviorData.mostViewedProductsRealtime.length - 5
+                        }+) →`}
+                  </button>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-2xl font-bold text-gray-300">--</p>
                 <p className="mt-1 text-xs text-gray-500">
                   Nenhum produto sendo visualizado
                 </p>
-              </>
+              </div>
             )}
           </div>
+          {/* Top Páginas Realtime */}
           <div className="rounded-xl border border-accent/20 bg-accent/5 p-6">
-            <h4 className="text-sm font-medium text-gray-600 mb-2">
-              Páginas Mais Acessadas Agora
-            </h4>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-sm font-medium text-gray-600">
+                🌐 Páginas Mais Acessadas Agora
+              </h4>
+            </div>
             {behaviorData &&
             Array.isArray(behaviorData.mostAccessedPagesRealtime) &&
             behaviorData.mostAccessedPagesRealtime.length > 0 ? (
-              <div className="space-y-1">
-                {behaviorData.mostAccessedPagesRealtime.slice(0, 5).map((p, i) => (
-                  <div key={i} className="text-xs">
-                    <span className="font-medium">{p.pagePath}</span>
-                    <div className="text-gray-500">{p.views} visualizações</div>
-                  </div>
-                ))}
-              </div>
-            ) : (
               <>
-                <p className="mt-2 text-xl font-bold">--</p>
+                <div
+                  className={`space-y-2 ${
+                    expandedPagesRealtime ? "max-h-96 overflow-y-auto pr-2" : ""
+                  }`}
+                >
+                  {behaviorData.mostAccessedPagesRealtime
+                    .slice(0, expandedPagesRealtime ? 15 : 5)
+                    .map((p, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-3 rounded-lg bg-white hover:bg-accent/10 transition-colors"
+                      >
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-green-100 text-green-600 font-bold text-sm">
+                            {i + 1}
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-medium text-sm text-gray-900">
+                              {p.pageTitle || p.pagePath}
+                            </div>
+                            <Link
+                              href={`${getFrontendURL()}${p.pagePath}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-green-600 hover:text-green-800 hover:underline"
+                            >
+                              {p.pagePath}
+                            </Link>
+                            <div className="text-xs text-gray-500 mt-1">
+                              {p.views} visualizações
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+                {behaviorData.mostAccessedPagesRealtime.length > 5 && (
+                  <button
+                    onClick={() =>
+                      setExpandedPagesRealtime(!expandedPagesRealtime)
+                    }
+                    className="w-full mt-3 text-xs text-accent hover:text-accent/80 font-medium transition-colors"
+                  >
+                    {expandedPagesRealtime
+                      ? "← Ver menos"
+                      : `Ver mais (${
+                          behaviorData.mostAccessedPagesRealtime.length - 5
+                        }+) →`}
+                  </button>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-2xl font-bold text-gray-300">--</p>
                 <p className="mt-1 text-xs text-gray-500">
                   Nenhuma página sendo acessada
                 </p>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -692,10 +880,10 @@ export default function DashboardPage() {
             <h4 className="text-sm font-medium text-gray-600">
               Taxa de Devolução
             </h4>
-            <p className="mt-2 text-xl font-bold">--</p>
-            <p className="mt-1 text-xs text-gray-500">
-              Requer sistema de devoluções
+            <p className="mt-2 text-2xl font-bold">
+              {productData ? formatPercent(productData.returnRate) : "--"}
             </p>
+            <p className="mt-1 text-xs text-gray-500">Últimos 30 dias</p>
           </div>
           <div className="rounded-xl border border-primary/10 dark:border-secondary/10 bg-white p-6">
             <h4 className="text-sm font-medium text-gray-600">Uso de Cupons</h4>
