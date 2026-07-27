@@ -7,6 +7,7 @@ interface UpdateStatusData {
   codigoRastreamento?: string | null;
   observacoes?: string | null;
   motivoCancelamento?: string | null;
+  enviarEmail?: boolean;
 }
 
 export function useOrderOperations() {

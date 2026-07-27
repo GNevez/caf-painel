@@ -1,15 +1,17 @@
 "use client";
 import { Button } from "./button";
+import { ReactNode } from "react";
 
 interface ConfirmDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
   title: string;
-  message: string;
+  message: string | ReactNode;
   confirmText?: string;
   cancelText?: string;
-  variant?: "danger" | "warning" | "info";
+  variant?: "danger" | "warning" | "info" | "success";
+  disabled?: boolean;
 }
 
 export function ConfirmDialog({
@@ -20,7 +22,8 @@ export function ConfirmDialog({
   message,
   confirmText = "Confirmar",
   cancelText = "Cancelar",
-  variant = "danger"
+  variant = "danger",
+  disabled = false,
 }: ConfirmDialogProps) {
   if (!isOpen) return null;
 
@@ -29,22 +32,27 @@ export function ConfirmDialog({
       case "danger":
         return {
           confirmButton: "bg-red-500 hover:bg-red-600 text-white",
-          icon: "⚠️"
+          icon: "⚠️",
         };
       case "warning":
         return {
           confirmButton: "bg-yellow-500 hover:bg-yellow-600 text-white",
-          icon: "⚠️"
+          icon: "⚠️",
         };
       case "info":
         return {
           confirmButton: "bg-accent hover:bg-accent/80 text-white",
-          icon: "⚠️",
+          icon: "ℹ️",
+        };
+      case "success":
+        return {
+          confirmButton: "bg-green-500 hover:bg-green-600 text-white",
+          icon: "✅",
         };
       default:
         return {
           confirmButton: "bg-red-500 hover:bg-red-600 text-white",
-          icon: "⚠️"
+          icon: "⚠️",
         };
     }
   };
@@ -53,7 +61,7 @@ export function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div 
+      <div
         className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl dark:bg-primary/95"
         onClick={(e) => e.stopPropagation()}
       >
@@ -63,21 +71,19 @@ export function ConfirmDialog({
             {title}
           </h3>
         </div>
-        
-        <p className="text-gray-600 dark:text-gray-300 mb-6">
-          {message}
-        </p>
-        
+
+        <div className="text-gray-600 dark:text-gray-300 mb-6">{message}</div>
+
         <div className="flex gap-3 justify-end">
-          <Button
-            onClick={onClose}
-            className="px-4 py-2"
-          >
+          <Button onClick={onClose} className="px-4 py-2" disabled={disabled}>
             {cancelText}
           </Button>
           <Button
             onClick={onConfirm}
-            className={`px-4 py-2 ${styles.confirmButton}`}
+            className={`px-4 py-2 ${styles.confirmButton} ${
+              disabled ? "opacity-50 cursor-not-allowed" : ""
+            }`}
+            disabled={disabled}
           >
             {confirmText}
           </Button>

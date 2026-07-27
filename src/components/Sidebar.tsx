@@ -10,10 +10,12 @@ const navLinks = [
   { href: "/admin/promotions", label: "Promoções", icon: "local_offer" },
   { href: "/admin/categories", label: "Categorias", icon: "category" },
   { href: "/admin/orders", label: "Pedidos", icon: "local_shipping" },
+  { href: "/admin/nota-fiscal", label: "Notas Fiscais", icon: "receipt_long" },
   { href: "/admin/correios", label: "Correios", icon: "local_post_office" },
   { href: "/admin/returns", label: "Devoluções", icon: "assignment_return" },
   { href: "/admin/employees", label: "Funcionários", icon: "badge" },
   { href: "/admin/customers", label: "Clientes", icon: "group" },
+  { href: "/admin/email", label: "Email", icon: "mail" },
   { href: "/admin/expenses", label: "Gastos", icon: "bar_chart" },
 ];
 
@@ -60,20 +62,18 @@ const Sidebar = () => {
           </ul>
         </div>
 
-        {/* Agrupador para os links de rodapé */}
         <div>
           <ul className="space-y-2">
             <li>
-              {/* NOVO BOTÃO ADICIONADO */}
-              <a
-                href="/"
+              <Link
+                href="/" // tem q por o link pro site principal
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent/10 dark:hover:bg-accent/20"
               >
                 <span className="material-symbols-outlined">public</span>
                 Ver Site
-              </a>
+              </Link>
             </li>
             <li>
               <button

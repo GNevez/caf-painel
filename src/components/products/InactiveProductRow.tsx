@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { InactiveProduct } from '@/hooks/useInactiveProductsList';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, getBaseURL } from "@/lib/api";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 interface InactiveProductRowProps {
@@ -9,7 +9,10 @@ interface InactiveProductRowProps {
   onReactivate: () => void;
 }
 
-export const InactiveProductRow = ({ produto, onReactivate }: InactiveProductRowProps) => {
+export const InactiveProductRow = ({
+  produto,
+  onReactivate,
+}: InactiveProductRowProps) => {
   const [showReactivateConfirm, setShowReactivateConfirm] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -40,7 +43,11 @@ export const InactiveProductRow = ({ produto, onReactivate }: InactiveProductRow
     }).format(value);
   };
 
-  const totalEstoque = produto.coresDisponiveis?.reduce((total, cor) => total + cor.quantidadeEstoque, 0) || 0;
+  const totalEstoque =
+    produto.coresDisponiveis?.reduce(
+      (total, cor) => total + cor.quantidadeEstoque,
+      0
+    ) || 0;
 
   return (
     <>
@@ -61,7 +68,7 @@ export const InactiveProductRow = ({ produto, onReactivate }: InactiveProductRow
             <img
               alt={produto.nome}
               className="h-10 w-10 rounded-lg object-cover"
-              src={`http://localhost:5006${produto.imagemPrincipal}`}
+              src={`${getBaseURL()}${produto.imagemPrincipal}`}
               onError={(e) => {
                 e.currentTarget.style.display = "none";
                 e.currentTarget.nextElementSibling?.classList.remove("hidden");
@@ -200,7 +207,7 @@ export const InactiveProductRow = ({ produto, onReactivate }: InactiveProductRow
                           {cor.imagens.map((imagem) => (
                             <div key={imagem.id} className="relative">
                               <img
-                                src={`http://localhost:5006${imagem.url}`}
+                                src={`${getBaseURL()}${imagem.url}`}
                                 alt={cor.nome}
                                 className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
                                 onError={(e) => {

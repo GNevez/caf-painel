@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { getBaseURL } from "@/lib/api";
 
 interface ExistingColorCardProps {
   cor: {
@@ -19,8 +20,13 @@ interface ExistingColorCardProps {
   // onDelete: (corId: number) => void;
 }
 
-export function ExistingColorCard({ cor, onUpdateEstoque }: ExistingColorCardProps) {
-  const [novoEstoque, setNovoEstoque] = useState(cor.quantidadeEstoque.toString());
+export function ExistingColorCard({
+  cor,
+  onUpdateEstoque,
+}: ExistingColorCardProps) {
+  const [novoEstoque, setNovoEstoque] = useState(
+    cor.quantidadeEstoque.toString()
+  );
   const [isEditing, setIsEditing] = useState(false);
   // 🔹 Temporariamente removido - estado de confirmação de exclusão
   // const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -140,12 +146,14 @@ export function ExistingColorCard({ cor, onUpdateEstoque }: ExistingColorCardPro
           {cor.imagens.map((imagem) => (
             <div key={imagem.id} className="relative">
               <img
-                src={`http://localhost:5006${imagem.url}`}
+                src={`${getBaseURL()}${imagem.url}`}
                 alt={cor.nome}
                 className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
-                  e.currentTarget.nextElementSibling?.classList.remove("hidden");
+                  e.currentTarget.nextElementSibling?.classList.remove(
+                    "hidden"
+                  );
                 }}
               />
               <div className="hidden w-16 h-16 rounded-lg bg-gray-200 dark:bg-primary/20 items-center justify-center">

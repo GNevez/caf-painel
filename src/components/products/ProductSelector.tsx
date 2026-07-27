@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { SelectCombobox } from "./SelectCombobox";
 import { useProducts } from "@/hooks/useProducts";
+import { getBaseURL } from "@/lib/api";
 
 interface Product {
   id: number;
@@ -46,14 +47,19 @@ export function ProductSelector({
     if (!product.coresDisponiveis || product.coresDisponiveis.length === 0) {
       return 0;
     }
-    return product.coresDisponiveis.reduce((total, cor) => total + cor.quantidadeEstoque, 0);
+    return product.coresDisponiveis.reduce(
+      (total, cor) => total + cor.quantidadeEstoque,
+      0
+    );
   };
 
   const handleProductSelect = (selectedValue: string) => {
     onChange(selectedValue);
-    
+
     if (selectedValue) {
-      const selectedProduct = products.find(p => p.id.toString() === selectedValue);
+      const selectedProduct = products.find(
+        (p) => p.id.toString() === selectedValue
+      );
       onProductSelect(selectedProduct || null);
     } else {
       onProductSelect(null);
@@ -61,18 +67,23 @@ export function ProductSelector({
   };
 
   // Converter produtos para formato do SelectCombobox com informações extras
-  const productOptions = products.map(product => {
+  const productOptions = products.map((product) => {
     const totalStock = calculateTotalStock(product);
     const additionalInfo = [];
-    if (product.codigoExterno) additionalInfo.push(`Ext: ${product.codigoExterno}`);
+    if (product.codigoExterno)
+      additionalInfo.push(`Ext: ${product.codigoExterno}`);
     if (product.fabricante) additionalInfo.push(`Fab: ${product.fabricante}`);
-    
+
     return {
       value: product.id.toString(),
-      label: `${product.nome} (${product.sku})${additionalInfo.length > 0 ? ` - ${additionalInfo.join(', ')}` : ''}`,
-      image: product.imagemPrincipal ? `http://localhost:5006${product.imagemPrincipal}` : undefined,
+      label: `${product.nome} (${product.sku})${
+        additionalInfo.length > 0 ? ` - ${additionalInfo.join(", ")}` : ""
+      }`,
+      image: product.imagemPrincipal
+        ? `${getBaseURL()}${product.imagemPrincipal}`
+        : undefined,
       stock: totalStock,
-      product: product
+      product: product,
     };
   });
 
@@ -88,11 +99,7 @@ export function ProductSelector({
         placeholder={isLoading ? "Carregando produtos..." : placeholder}
         className={className + " pt-6 pb-6 items-center"}
       />
-      {error && (
-        <p className="text-sm text-red-500">
-          {error}
-        </p>
-      )}
+      {error && <p className="text-sm text-red-500">{error}</p>}
       {products.length === 0 && !isLoading && !error && (
         <p className="text-sm text-primary/60 dark:text-white/60">
           Nenhum produto encontrado

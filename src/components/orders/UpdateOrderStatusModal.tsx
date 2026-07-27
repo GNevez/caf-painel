@@ -27,6 +27,7 @@ export function UpdateOrderStatusModal({
   const [status, setStatus] = useState<OrderStatus>(OrderStatus.AguardandoConfirmacao);
   const [codigoRastreamento, setCodigoRastreamento] = useState("");
   const [observacoes, setObservacoes] = useState("");
+  const [enviarEmail, setEnviarEmail] = useState(true);
   const { updateOrderStatus, isUpdating, error } = useOrderOperations();
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function UpdateOrderStatusModal({
       setStatus(order.status);
       setCodigoRastreamento(order.codigoRastreamento || "");
       setObservacoes(order.observacoes || "");
+      setEnviarEmail(true); // Sempre começa marcado
     }
   }, [order]);
 
@@ -46,6 +48,7 @@ export function UpdateOrderStatusModal({
       status,
       codigoRastreamento: codigoRastreamento.trim() || null,
       observacoes: observacoes.trim() || null,
+      enviarEmail,
     });
 
     if (result.success) {
@@ -82,8 +85,12 @@ export function UpdateOrderStatusModal({
           </div>
 
           <div className="mb-4 p-3 bg-gray-50 dark:bg-primary/50 rounded-lg">
-            <div className="text-sm text-primary/60 dark:text-secondary/60">Pedido</div>
-            <div className="font-semibold text-primary dark:text-white">#{order.id}</div>
+            <div className="text-sm text-primary/60 dark:text-secondary/60">
+              Pedido
+            </div>
+            <div className="font-semibold text-primary dark:text-white">
+              #{order.id}
+            </div>
             <div className="text-sm text-primary/60 dark:text-secondary/60 mt-1">
               {order.clienteNome}
             </div>
@@ -96,7 +103,9 @@ export function UpdateOrderStatusModal({
               </label>
               <select
                 value={status}
-                onChange={(e) => setStatus(Number(e.target.value) as OrderStatus)}
+                onChange={(e) =>
+                  setStatus(Number(e.target.value) as OrderStatus)
+                }
                 className="w-full rounded-lg border border-primary/10 bg-white dark:bg-primary py-2 px-3 text-sm text-primary dark:text-secondary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 required
               >
@@ -108,7 +117,8 @@ export function UpdateOrderStatusModal({
               </select>
             </div>
 
-            {(status === OrderStatus.ACaminho || status === OrderStatus.Finalizado) && (
+            {(status === OrderStatus.ACaminho ||
+              status === OrderStatus.Finalizado) && (
               <div>
                 <label className="block text-sm font-medium text-primary dark:text-white mb-2">
                   Código de Rastreamento
@@ -143,9 +153,32 @@ export function UpdateOrderStatusModal({
               />
             </div>
 
+            {/* Checkbox para notificação por email */}
+            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={enviarEmail}
+                  onChange={(e) => setEnviarEmail(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500 focus:ring-2"
+                />
+                <div className="flex-1">
+                  <span className="block text-sm font-medium text-primary dark:text-white">
+                    Notificar cliente por email
+                  </span>
+                  <span className="block text-xs text-primary/60 dark:text-secondary/60 mt-1">
+                    Envia automaticamente um email ao cliente informando sobre a
+                    atualização do pedido
+                  </span>
+                </div>
+              </label>
+            </div>
+
             {error && (
               <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+                <p className="text-sm text-red-600 dark:text-red-400">
+                  {error}
+                </p>
               </div>
             )}
 

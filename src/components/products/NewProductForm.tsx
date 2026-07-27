@@ -7,7 +7,7 @@ import { ImageInput } from "./ImageInput";
 import { SelectCombobox } from "./SelectCombobox";
 import { useState, useEffect, useCallback } from "react";
 import React from "react";
-import { apiRequest } from "@/lib/api";
+import { apiRequest, getBaseURL } from "@/lib/api";
 import { Controller } from "react-hook-form";
 import { InputPreco } from "./InputPreco";
 import { ValidationField } from "./ValidationField";
@@ -15,25 +15,28 @@ import { CategoriaSelector } from "./CategoriaSelector";
 import { ExistingColorCard } from "./ExistingColorCard";
 import { useProductSubmit } from "@/hooks/useProductSubmit";
 
-
 interface NewProductFormProps {
   onSuccess?: () => void;
   editingProduct?: any;
   onClose: () => void;
 }
 
-export function NewProductForm({ onSuccess, editingProduct, onClose }: NewProductFormProps) {
+export function NewProductForm({
+  onSuccess,
+  editingProduct,
+  onClose,
+}: NewProductFormProps) {
   // Helper function para extrair mensagem de erro
   const getErrorMessage = (error: any): string | undefined => {
-    if (typeof error === 'string') return error;
-    if (error && typeof error === 'object' && 'message' in error) {
+    if (typeof error === "string") return error;
+    if (error && typeof error === "object" && "message" in error) {
       return error.message;
     }
     return undefined;
   };
 
   // Criar schema dinâmico baseado no modo de edição
-  const dynamicSchema = editingProduct 
+  const dynamicSchema = editingProduct
     ? newProductSchema.extend({
         imagemPrincipal: imageFieldSchema,
         imagemHover: imageFieldSchema,
@@ -47,17 +50,17 @@ export function NewProductForm({ onSuccess, editingProduct, onClose }: NewProduc
     watch,
     control,
     formState: { errors },
-  } = useForm<any>({ 
+  } = useForm<any>({
     resolver: zodResolver(dynamicSchema),
-    mode: "onChange"
+    mode: "onChange",
   });
 
   const [cores, setCores] = useState<any[]>([]);
 
   const [coresExistentes, setCoresExistentes] = useState<any[]>([]);
 
-
-  const { submitProduct, isLoading, error, success, clearMessages } = useProductSubmit();
+  const { submitProduct, isLoading, error, success, clearMessages } =
+    useProductSubmit();
 
   // Preencher formulário com dados do produto quando estiver editando
   useEffect(() => {
@@ -517,7 +520,7 @@ export function NewProductForm({ onSuccess, editingProduct, onClose }: NewProduc
                 showRemoveButton={true}
                 existingImageUrl={
                   editingProduct?.imagemPrincipal
-                    ? `http://localhost:5006${editingProduct.imagemPrincipal}`
+                    ? `${getBaseURL()}${editingProduct.imagemPrincipal}`
                     : undefined
                 }
               />
@@ -537,7 +540,7 @@ export function NewProductForm({ onSuccess, editingProduct, onClose }: NewProduc
                 showRemoveButton={true}
                 existingImageUrl={
                   editingProduct?.imagemHover
-                    ? `http://localhost:5006${editingProduct.imagemHover}`
+                    ? `${getBaseURL()}${editingProduct.imagemHover}`
                     : undefined
                 }
               />

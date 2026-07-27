@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { getBaseURL } from "@/lib/api";
 
 interface ProdutoListagem {
   id: number;
@@ -39,7 +40,7 @@ interface ProductRowProps {
 
 export function ProductRow({ produto, onEdit, onDelete }: ProductRowProps) {
   console.log(produto);
-  
+
   const [isExpanded, setIsExpanded] = useState(false);
 
   const formatCurrency = (value: number) => {
@@ -49,7 +50,11 @@ export function ProductRow({ produto, onEdit, onDelete }: ProductRowProps) {
     }).format(value);
   };
 
-  const totalEstoque = produto.coresDisponiveis?.reduce((total, cor) => total + cor.quantidadeEstoque, 0) || 0;
+  const totalEstoque =
+    produto.coresDisponiveis?.reduce(
+      (total, cor) => total + cor.quantidadeEstoque,
+      0
+    ) || 0;
 
   return (
     <>
@@ -70,7 +75,7 @@ export function ProductRow({ produto, onEdit, onDelete }: ProductRowProps) {
             <img
               alt={produto.nome}
               className="h-10 w-10 rounded-lg object-cover"
-              src={`http://localhost:5006${produto.imagemPrincipal}`}
+              src={`${getBaseURL()}${produto.imagemPrincipal}`}
               onError={(e) => {
                 e.currentTarget.style.display = "none";
                 e.currentTarget.nextElementSibling?.classList.remove("hidden");
@@ -218,7 +223,7 @@ export function ProductRow({ produto, onEdit, onDelete }: ProductRowProps) {
                           {cor.imagens.map((imagem) => (
                             <div key={imagem.id} className="relative">
                               <img
-                                src={`http://localhost:5006${imagem.url}`}
+                                src={`${getBaseURL()}${imagem.url}`}
                                 alt={cor.nome}
                                 className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
                                 onError={(e) => {

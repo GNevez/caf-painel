@@ -7,6 +7,7 @@ import { UpdateOrderStatusModal } from "@/components/orders/UpdateOrderStatusMod
 import { CancelOrderModal } from "@/components/orders/CancelOrderModal";
 import { Toast } from "@/components/ui/Toast";
 import { Pagination } from "@/components/ui/Pagination";
+import { Search, X } from "lucide-react";
 
 type TabType =
   | "all"
@@ -26,6 +27,8 @@ const OrdersPage = () => {
     finalizado: 1,
     cancelado: 1,
   });
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
@@ -69,7 +72,8 @@ const OrdersPage = () => {
   const { orders, pagination, isLoading, error, refetch } = useOrders(
     getStatusForTab(activeTab),
     currentPage,
-    7
+    7,
+    searchQuery
   );
 
   // Quando mudar de aba, resetar para página 1
@@ -80,6 +84,19 @@ const OrdersPage = () => {
 
   const handlePageChange = (page: number) => {
     setPagesByTab((prev) => ({ ...prev, [activeTab]: page }));
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchQuery(searchInput);
+    // Reset para primeira página ao buscar
+    setPagesByTab((prev) => ({ ...prev, [activeTab]: 1 }));
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput("");
+    setSearchQuery("");
+    setPagesByTab((prev) => ({ ...prev, [activeTab]: 1 }));
   };
 
   const handleUpdateStatus = (order: Order) => {
@@ -102,6 +119,42 @@ const OrdersPage = () => {
       <header className="mb-8 flex items-center justify-between">
         <h2 className="text-3xl font-bold">Gerenciamento de Pedidos</h2>
       </header>
+
+      {/* Campo de Busca */}
+      <div className="mb-6">
+        <form onSubmit={handleSearch} className="flex gap-2 max-w-md">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 dark:text-secondary/40" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Buscar por ID, código do pedido ou Pagar.me ID..."
+              className="w-full pl-10 pr-10 py-2 rounded-lg border border-primary/20 dark:border-secondary/20 bg-white dark:bg-primary/50 text-primary dark:text-secondary placeholder:text-primary/40 dark:placeholder:text-secondary/40 focus:outline-none focus:ring-2 focus:ring-accent/50"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-primary/40 dark:text-secondary/40 hover:text-primary dark:hover:text-secondary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
+          >
+            Buscar
+          </button>
+        </form>
+        {searchQuery && (
+          <p className="mt-2 text-sm text-primary/60 dark:text-secondary/60">
+            Buscando por: <span className="font-medium">{searchQuery}</span>
+          </p>
+        )}
+      </div>
 
       {/* Abas de status */}
       <div className="mb-6 border-b border-primary/10 dark:border-secondary/10">

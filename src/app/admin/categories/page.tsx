@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useCategories } from "@/hooks/useCategories";
 import { useInactiveCategories } from "@/hooks/useInactiveCategories";
 import { useCategoriaOperations } from "@/hooks/useCategoriaOperations";
+import { getBaseURL } from "@/lib/api";
 
 const CategoriesPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -251,7 +252,7 @@ const CategoriesPage = () => {
                                 <img
                                   alt={category.nome}
                                   className="h-10 w-10 rounded-lg object-cover"
-                                  src={`http://localhost:5006${category.banner}`}
+                                  src={`${getBaseURL()}${category.banner}`}
                                   onError={(e) => {
                                     // Fallback para ícone se a imagem não carregar
                                     e.currentTarget.style.display = "none";

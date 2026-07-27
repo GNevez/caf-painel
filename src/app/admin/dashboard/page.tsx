@@ -25,7 +25,7 @@ const formatCurrency = (value: number) => {
 
 const formatPercent = (value: number) => {
   const safe = typeof value === "number" && isFinite(value) ? value : 0;
-  return `${safe.toFixed(1)}%`;
+  return `${safe.toFixed(2)}%`;
 };
 
 const statusLabels: Record<number, string> = {
@@ -758,14 +758,14 @@ export default function DashboardPage() {
                             <div className="font-medium text-sm text-gray-900">
                               {p.pageTitle || p.pagePath}
                             </div>
-                            <Link
+                            <a
                               href={`${getFrontendURL()}${p.pagePath}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-xs text-green-600 hover:text-green-800 hover:underline"
                             >
                               {p.pagePath}
-                            </Link>
+                            </a>
                             <div className="text-xs text-gray-500 mt-1">
                               {p.views} visualizações
                             </div>

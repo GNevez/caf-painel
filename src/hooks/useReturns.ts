@@ -25,12 +25,24 @@ export interface ReturnItem {
 export interface Return {
   id: number;
   pedidoId: number;
+  codigoPedido?: string;
+  pagarmeOrderId?: string;
   cpf: string;
   nomeCliente: string;
   email: string;
   status: ReturnStatus;
   dataCriacao: string;
   dataAtualizacao?: string;
+  // Dados do Correios - Logística Reversa
+  codigoPostagem?: string;
+  codigoRastreamento?: string;
+  dataLimitePostagem?: string;
+  urlEtiqueta?: string;
+  // Dados do Reembolso
+  valorReembolsado?: number;
+  dataReembolso?: string;
+  pagarmeChargeId?: string;
+  pagarmeRefundStatus?: string;
   itens: ReturnItem[];
 }
 
@@ -49,13 +61,19 @@ interface UseReturnsResult {
   isLoading: boolean;
   error: string | null;
   refetch: () => void;
-  updateStatus: (id: number, newStatus: ReturnStatus) => Promise<void>;
+  updateStatus: (
+    id: number,
+    newStatus: ReturnStatus,
+    observacoes?: string,
+    enviarEmail?: boolean
+  ) => Promise<void>;
 }
 
 export const useReturns = (
   status?: ReturnStatus,
   page: number = 1,
-  pageSize: number = 10
+  pageSize: number = 10,
+  busca?: string
 ): UseReturnsResult => {
   const [returns, setReturns] = useState<Return[] | null>(null);
   const [pagination, setPagination] = useState<PaginationInfo>({
@@ -83,6 +101,10 @@ export const useReturns = (
         params.append("status", status.toString());
       }
 
+      if (busca && busca.trim()) {
+        params.append("busca", busca.trim());
+      }
+
       const response = await apiClient.get(`/api/Devolucao?${params}`);
 
       setReturns(response.data.items || []);
@@ -104,19 +126,24 @@ export const useReturns = (
     } finally {
       setIsLoading(false);
     }
-  }, [status, page, pageSize]);
+  }, [status, page, pageSize, busca]);
 
-  const updateStatus = async (id: number, newStatus: ReturnStatus) => {
+  const updateStatus = async (
+    id: number,
+    newStatus: ReturnStatus,
+    observacoes?: string,
+    enviarEmail: boolean = true
+  ) => {
     try {
       await apiClient.put(`/api/Devolucao/${id}/status`, {
         Status: newStatus,
+        Observacoes: observacoes || null,
+        EnviarEmail: enviarEmail,
       });
       await fetchReturns();
     } catch (err: any) {
       throw new Error(
-        err.response?.data?.message ||
-          err.message ||
-          "Erro ao atualizar status"
+        err.response?.data?.message || err.message || "Erro ao atualizar status"
       );
     }
   };

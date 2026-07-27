@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ImageInput } from "@/components/products/ImageInput";
 import { useCategoriaOperations } from "@/hooks/useCategoriaOperations";
+import { getBaseURL } from "@/lib/api";
 
 const editCategoriaSchema = z.object({
   nome: z.string().min(1, "Nome é obrigatório"),
@@ -30,7 +31,7 @@ export const EditCategoriaModal = ({
   categoria,
 }: EditCategoriaModalProps) => {
   const { updateCategoria, isLoading } = useCategoriaOperations();
-  
+
   const {
     register,
     handleSubmit,
@@ -171,7 +172,7 @@ export const EditCategoriaModal = ({
                   onChangeFile={(file) => setValue("banner", file)}
                   existingImageUrl={
                     categoria?.banner
-                      ? `http://localhost:5006${categoria.banner}`
+                      ? `${getBaseURL()}${categoria.banner}`
                       : undefined
                   }
                   showRemoveButton={true}

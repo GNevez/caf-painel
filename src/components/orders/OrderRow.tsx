@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Order, OrderStatus } from "@/hooks/useOrders";
 import { OrderActionsMenu } from "./OrderActionsMenu";
+import { getBaseURL } from "@/lib/api";
 
 interface OrderRowProps {
   order: Order;
@@ -26,7 +27,11 @@ const statusColors = {
   4: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400",
 };
 
-export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps) {
+export function OrderRow({
+  order,
+  onUpdateStatus,
+  onCancelOrder,
+}: OrderRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const formatCurrency = (value: number | null | undefined) => {
@@ -51,10 +56,11 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
   };
 
   const calculateOrderTotal = () => {
-    const total = (order.totalPedido ?? 0)
-      - (order.descontoPorUnidade as number ?? 0)
-      - (order.descontoCupom as number ?? 0)
-      + (order.precoFrete ?? 0);
+    const total =
+      (order.totalPedido ?? 0) -
+      ((order.descontoPorUnidade as number) ?? 0) -
+      ((order.descontoCupom as number) ?? 0) +
+      (order.precoFrete ?? 0);
     return isFinite(total) ? total : 0;
   };
 
@@ -217,7 +223,7 @@ export function OrderRow({ order, onUpdateStatus, onCancelOrder }: OrderRowProps
                         className="p-4 flex items-center gap-4"
                       >
                         <img
-                          src={`http://localhost:5006${item.produtoImagem}`}
+                          src={`${getBaseURL()}${item.produtoImagem}`}
                           alt={item.produtoNome}
                           className="w-16 h-16 rounded object-cover flex-shrink-0"
                           onError={(e) => {

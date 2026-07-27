@@ -64,7 +64,12 @@ export interface PaginatedResponse {
   totalPages: number;
 }
 
-export function useOrders(status?: OrderStatus, pageNumber: number = 1, pageSize: number = 7) {
+export function useOrders(
+  status?: OrderStatus,
+  pageNumber: number = 1,
+  pageSize: number = 7,
+  busca?: string
+) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [pagination, setPagination] = useState({
     totalCount: 0,
@@ -79,15 +84,18 @@ export function useOrders(status?: OrderStatus, pageNumber: number = 1, pageSize
     try {
       setIsLoading(true);
       setError(null);
-      
-      const endpoint = status !== undefined 
-        ? `/api/Pedido/status/${status}`
-        : "/api/Pedido";
-      
+
+      const endpoint =
+        status !== undefined ? `/api/Pedido/status/${status}` : "/api/Pedido";
+
       const params = new URLSearchParams({
         pageNumber: pageNumber.toString(),
         pageSize: pageSize.toString(),
       });
+
+      if (busca && busca.trim()) {
+        params.append("busca", busca.trim());
+      }
 
       const response = await apiRequest.get(`${endpoint}?${params}`);
 
@@ -125,7 +133,7 @@ export function useOrders(status?: OrderStatus, pageNumber: number = 1, pageSize
 
   useEffect(() => {
     fetchOrders();
-  }, [status, pageNumber, pageSize]);
+  }, [status, pageNumber, pageSize, busca]);
 
   return {
     orders,

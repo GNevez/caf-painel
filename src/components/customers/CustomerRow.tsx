@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useCustomerOrders, type Order } from "@/hooks/useCustomerOrders";
+import { getBaseURL } from "@/lib/api";
 
 interface Customer {
   id: number;
@@ -248,7 +249,7 @@ export function CustomerRow({
                             className="flex items-center gap-3 text-xs"
                           >
                             <img
-                              src={`http://localhost:5006${item.produtoImagem}`}
+                              src={`${getBaseURL()}${item.produtoImagem}`}
                               alt={item.produtoNome}
                               className="w-10 h-10 rounded object-cover"
                               onError={(e) => {

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { getBaseURL } from "@/lib/api";
 
 interface InactiveCategoriaRowProps {
   categoria: {
@@ -17,7 +18,10 @@ interface InactiveCategoriaRowProps {
   onReactivate: (id: number) => void;
 }
 
-export function InactiveCategoriaRow({ categoria, onReactivate }: InactiveCategoriaRowProps) {
+export function InactiveCategoriaRow({
+  categoria,
+  onReactivate,
+}: InactiveCategoriaRowProps) {
   const [showReactivateConfirm, setShowReactivateConfirm] = useState(false);
 
   const handleReactivate = () => {
@@ -34,7 +38,7 @@ export function InactiveCategoriaRow({ categoria, onReactivate }: InactiveCatego
               <img
                 alt={categoria.nome}
                 className="h-10 w-10 rounded-lg object-cover"
-                src={`http://localhost:5006${categoria.banner}`}
+                src={`${getBaseURL()}${categoria.banner}`}
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                   e.currentTarget.nextElementSibling?.classList.remove(
@@ -83,7 +87,6 @@ export function InactiveCategoriaRow({ categoria, onReactivate }: InactiveCatego
           </button>
         </td>
       </tr>
-
 
       {/* Modal de confirmação de reativação */}
       <ConfirmDialog

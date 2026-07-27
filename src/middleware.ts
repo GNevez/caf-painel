@@ -14,7 +14,13 @@ export async function middleware(request: NextRequest) {
   // Se tem token, valida com o backend
   if (token && pathname.startsWith('/admin')) {
     try {
-      const baseURL = process.env.NEXT_PUBLIC_API_URL_DEV || 'http://localhost:5006';
+      const baseURL = process.env.NEXT_PUBLIC_API_URL;
+
+      if (!baseURL) {
+        console.error("NEXT_PUBLIC_API_URL não está definida");
+        return NextResponse.redirect(new URL("/", request.url));
+      }
+      
       const validationEndpoint = `${baseURL}/api/Auth/validate`;
       
       console.log(`Validando token em: ${validationEndpoint}`);
